@@ -112,6 +112,18 @@ exports.remove = async (req, res) => {
     if (!opportunity) {
       return res.status(404).json({ error: "Opportunity not found" });
     }
+
+    // After deleting an opportunity, unmark any linked lead as converted
+    try {
+      const Lead = require("../models/lead");
+      await Lead.updateMany(
+        { opportunityId: id },
+        { $set: { converted: false, convertedAt: null }, $unset: { opportunityId: 1 } }
+      );
+    } catch (backlinkErr) {
+      console.error("Failed to reset linked lead after opportunity delete:", backlinkErr);
+      // proceed without failing the main deletion
+    }
     res.json({ data: opportunity });
   } catch (err) {
     console.error("remove opportunity error:", err);

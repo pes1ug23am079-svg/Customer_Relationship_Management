@@ -241,7 +241,7 @@ export default function CustomerProfiles() {
               style={{ display: "none" }}
             />
 
-            {/* Upload button - opens file picker */}
+            {/* Import button - opens file picker */}
             <button
               onClick={() =>
                 document.getElementById("csv-upload-input").click()
@@ -261,7 +261,7 @@ export default function CustomerProfiles() {
                 ? "📄 " +
                   uploadFile.name.substring(0, 15) +
                   (uploadFile.name.length > 15 ? "..." : "")
-                : "Upload"}
+                : "Import"}
             </button>
 
             {/* Import button - only shows when file is selected */}
@@ -283,7 +283,7 @@ export default function CustomerProfiles() {
               </button>
             )}
 
-            {/* Download button */}
+            {/* Export button */}
             <button
               onClick={handleDownload}
               style={{
@@ -295,7 +295,7 @@ export default function CustomerProfiles() {
                 cursor: "pointer",
               }}
             >
-              Download
+              Export
             </button>
 
             {/* Add Customer button */}

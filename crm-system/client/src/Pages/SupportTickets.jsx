@@ -157,10 +157,10 @@ export default function SupportTickets() {
         {`@keyframes shake { 0%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)} }`}
       </style>
 
-      <h2 style={{ marginTop: 0, fontSize: theme.typography.fontSizes.xl, fontWeight: 700, color: theme.colors.primary }}>
+      <h2 style={{ marginTop: 0, fontSize: theme.typography.fontSizes.xl, fontWeight: 700, color: theme.colors.primary, textAlign: 'center' }}>
         Support Tickets
       </h2>
-      <p style={{ color: theme.colors.subtleText, marginTop: -8 }}>
+      <p style={{ color: theme.colors.subtleText, marginTop: -8, textAlign: 'center' }}>
         Create and manage support tickets. Fields marked * are required.
       </p>
 
