@@ -253,7 +253,21 @@ export default function SupportTickets() {
               <div key={t._id} style={{ ...card, padding: theme.spacing.md }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: theme.typography.fontSizes.lg }}>{t.subject}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing.sm }}>
+                      <div style={{ fontWeight: 700, fontSize: theme.typography.fontSizes.lg }}>{t.subject}</div>
+                      {t.isCustomerCreated && (
+                        <span style={{ 
+                          fontSize: theme.typography.fontSizes.xs,
+                          background: theme.colors.primary,
+                          color: theme.colors.surface,
+                          padding: '2px 6px',
+                          borderRadius: theme.radii.small,
+                          fontWeight: 600
+                        }}>
+                          CUSTOMER
+                        </span>
+                      )}
+                    </div>
                     <div style={{ fontSize: theme.typography.fontSizes.sm, color: theme.colors.subtleText, marginTop: 2 }}>
                       {t.name || ''} • {t.email || ''}
                     </div>
@@ -278,6 +292,7 @@ export default function SupportTickets() {
 
                 <div style={{ marginTop: theme.spacing.sm, fontSize: theme.typography.fontSizes.sm, color: theme.colors.subtleText }}>
                   Ticket ID: {t._id} • Priority: {t.priority} • Status: {t.status}
+                  {t.customerId && <span> • Customer ID: {t.customerId}</span>}
                 </div>
 
                 <div style={{ marginTop: 6, fontSize: theme.typography.fontSizes.xs || 12, color: theme.colors.subtleText }}>

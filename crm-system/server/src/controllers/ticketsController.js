@@ -7,8 +7,13 @@ exports.getAll = async (req, res) => {
     const limit = parseInt(req.query.limit, 10) || 50
     const page = Math.max(1, parseInt(req.query.page, 10) || 1)
     const search = req.query.search
+    const email = req.query.email
     const filter = {}
-    if (search) {
+    
+    if (email) {
+      // Exact email filter for customer portal
+      filter.email = email
+    } else if (search) {
       const re = new RegExp(search, 'i')
       filter.$or = [{ name: re }, { email: re }, { subject: re }]
     }

@@ -25,6 +25,24 @@ app.use("/api/leads", leadsRouter);
 app.use("/api/opportunities", opportunitiesRouter);
 app.use("/api/tickets", ticketsRouter);
 
+// Customer authentication
+try {
+  const authRouter = require('./routes/authRoutes')
+  app.use('/api/auth', authRouter)
+  console.log('✅ Registered /api/auth routes')
+} catch (err) {
+  console.error('❌ Could not register /api/auth routes', err && err.stack ? err.stack : err)
+}
+
+// Customer portal
+try {
+  const customerPortalRouter = require('./routes/customerPortalRoutes')
+  app.use('/api/customer-portal', customerPortalRouter)
+  console.log('✅ Registered /api/customer-portal routes')
+} catch (err) {
+  console.error('❌ Could not register /api/customer-portal routes', err && err.stack ? err.stack : err)
+}
+
 // Serve uploaded files (documents)
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 

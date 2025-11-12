@@ -13,6 +13,7 @@ import NewLeads from "./Pages/NewLeads.jsx";
 import CustomerProfiles from "./Pages/CustomerProfiles.jsx";
 import SupportTickets from "./Pages/SupportTickets.jsx";
 import BusinessDashboard from "./Pages/BusinessDashboard.jsx";
+import CustomerTokenManager from "./Pages/CustomerTokenManager.jsx";
 
 // Inject Roboto Mono font
 const robotoMono = document.createElement("link");
@@ -64,6 +65,35 @@ const ManagementIcon = (
     <path d="M3 6.5l9 4.5M21 6.5l-9 4.5" />
   </svg>
 );
+
+const TokenIcon = (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="28"
+    height="28"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+  >
+    <rect x="4" y="4" width="16" height="16" rx="2" />
+    <path d="M9 9h.01M15 9h.01M9 15h6" />
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
+  </svg>
+)
+
+// Distinct icon for Lead Management (clipboard + gear to indicate management)
+const LeadMgmtIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="3" width="14" height="18" rx="2" />
+    <path d="M8 3v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3" />
+    <path d="M8 9h6M8 13h5M8 17h4" />
+    <circle cx="22" cy="14" r="2" />
+    {/* simple gear spokes */}
+    <path d="M22 11.5v-.8M22 16.3v.8M20.1 13h-.7M23.6 13h.7M21 12l.5-.6M21 15l.5.6M21 12l-.5-.6M21 15l-.5.6" />
+  </svg>
+)
 
 const ProfilesIcon = (
   <svg
@@ -211,6 +241,7 @@ export default function App() {
           {activeView === "leads" && <NewLeads />}
           {activeView === "profiles" && <CustomerProfiles />}
           {activeView === "tickets" && <SupportTickets />}
+          {activeView === "tokens" && <CustomerTokenManager />}
           {activeView === "dashboard" && <BusinessDashboard />}
         </div>
 
