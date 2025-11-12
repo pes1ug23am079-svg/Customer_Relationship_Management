@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from 'react'
 import { useTheme } from '../theme/ThemeContext'
-import { createCustomerTicket, getCustomerTickets } from '../services/customerPortal'
+import api from '../services/api'
 
-export default function CustomerTicketPortal({ customer, credentials, onLogout }) {
+export default function CustomerTicketPortal({ customer, onLogout }) {
   const { theme } = useTheme()
   const [tickets, setTickets] = useState([])
   const [loading, setLoading] = useState(false)
@@ -21,15 +21,19 @@ export default function CustomerTicketPortal({ customer, credentials, onLogout }
   const loadTickets = async () => {
     setLoading(true)
     
-    // Debug logging
-    console.log('Loading tickets with credentials:', credentials)
-    
     try {
-      const result = await getCustomerTickets(credentials.customerId, credentials.token)
-      setTickets(result.data || [])
+      // Load tickets created by this customer
+      const response = await api.get(`/tickets?email=${encodeURIComponent(customer.email)}`)
+      const allTickets = response.data.data || []
+      
+      // Filter tickets created by this customer
+      const customerTickets = allTickets.filter(ticket => 
+        ticket.email === customer.email || ticket.customerId === customer._id
+      )
+      
+      setTickets(customerTickets)
     } catch (err) {
       console.error('Load tickets error:', err)
-      console.error('Error details:', err.response?.data)
       setError('Failed to load tickets')
     } finally {
       setLoading(false)
@@ -54,27 +58,28 @@ export default function CustomerTicketPortal({ customer, credentials, onLogout }
       return
     }
 
-    // Debug logging
-    console.log('Customer credentials:', credentials)
-    console.log('Customer ID:', credentials?.customerId)
-    console.log('Token:', credentials?.token)
-
     try {
-      const result = await createCustomerTicket(
-        form.subject,
-        form.description,
-        form.priority,
-        credentials.customerId,
-        credentials.token
-      )
+      // Create ticket using admin tickets API
+      const ticketData = {
+        name: customer.name,
+        email: customer.email,
+        subject: form.subject,
+        description: form.description,
+        priority: form.priority,
+        customerId: customer._id,
+        isCustomerCreated: true
+      }
       
-      setTickets(prev => [result.data, ...prev])
+      const response = await api.post('/tickets', ticketData)
+      const createdTicket = response.data.data || response.data
+      
+      setTickets(prev => [createdTicket, ...prev])
       setForm({ subject: '', description: '', priority: 'low' })
       setShowForm(false)
       setFormError('')
     } catch (err) {
       console.error('Create ticket error:', err)
-      setFormError(err.response?.data?.error || 'Failed to create ticket')
+      setFormError('Failed to create ticket')
     }
   }
 

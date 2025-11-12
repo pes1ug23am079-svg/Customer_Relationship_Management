@@ -7,6 +7,8 @@ const ticketSchema = new mongoose.Schema({
 	description: { type: String, required: true, trim: true },
 	priority: { type: String, enum: ['low', 'medium', 'high'], default: 'low' },
 	status: { type: String, enum: ['new', 'in-progress', 'resolved', 'escalated'], default: 'new' },
+	customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', default: null },
+	isCustomerCreated: { type: Boolean, default: false }
 }, { timestamps: true })
 
 module.exports = mongoose.model('Ticket', ticketSchema)

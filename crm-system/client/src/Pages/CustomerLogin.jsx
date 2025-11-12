@@ -2,40 +2,57 @@
 
 import React, { useState } from 'react'
 import { useTheme } from '../theme/ThemeContext'
-import { customerLogin } from '../services/customerPortal'
 import CustomerTicketPortal from './CustomerTicketPortal'
+import api from '../services/api'
 
 export default function CustomerLogin() {
   const { theme } = useTheme()
-  const [credentials, setCredentials] = useState({ customerId: '', token: '' })
+  const [customerEmail, setCustomerEmail] = useState('')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [customer, setCustomer] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
   const handleChange = (e) => {
-    const { name, value } = e.target
-    setCredentials(prev => ({ ...prev, [name]: value }))
+    setCustomerEmail(e.target.value)
     setError('')
   }
 
   const handleLogin = async (e) => {
     e.preventDefault()
     
-    if (!credentials.customerId.trim() || !credentials.token.trim()) {
-      setError('Please enter both Customer ID and Token')
+    if (!customerEmail.trim()) {
+      setError('Please enter your email address')
+      return
+    }
+
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(customerEmail.trim())) {
+      setError('Please enter a valid email address')
       return
     }
 
     setLoading(true)
     try {
-      const result = await customerLogin(credentials.customerId, credentials.token)
-      setCustomer(result.data.customer)
+      // Check if customer exists in database by email
+      const response = await api.get(`/customers?email=${encodeURIComponent(customerEmail.trim())}`)
+      
+      if (!response.data.data || response.data.data.length === 0) {
+        setError('Email not found. Please contact support to register your account.')
+        setLoading(false)
+        return
+      }
+
+      // Get the first matching customer
+      const foundCustomer = response.data.data[0]
+      
+      setCustomer(foundCustomer)
       setIsAuthenticated(true)
       setError('')
     } catch (err) {
       console.error('Login error:', err)
-      setError(err.response?.data?.error || 'Login failed')
+      setError('Unable to verify email. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -44,7 +61,7 @@ export default function CustomerLogin() {
   const handleLogout = () => {
     setIsAuthenticated(false)
     setCustomer(null)
-    setCredentials({ customerId: '', token: '' })
+    setCustomerEmail('')
     setError('')
   }
 
@@ -85,7 +102,6 @@ export default function CustomerLogin() {
     return (
       <CustomerTicketPortal 
         customer={customer}
-        credentials={credentials}
         onLogout={handleLogout}
       />
     )
@@ -116,27 +132,17 @@ export default function CustomerLogin() {
           marginBottom: theme.spacing.lg,
           color: theme.colors.subtleText
         }}>
-          Enter your Customer ID and Token to access your support tickets
+          Enter your email address to access the support portal
         </p>
 
         <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing.md }}>
           <input
-            type="text"
-            name="customerId"
-            placeholder="Customer ID"
-            value={credentials.customerId}
+            type="email"
+            placeholder="Enter your email address"
+            value={customerEmail}
             onChange={handleChange}
             style={inputStyle}
-            disabled={loading}
-          />
-          
-          <input
-            type="text"
-            name="token"
-            placeholder="Access Token"
-            value={credentials.token}
-            onChange={handleChange}
-            style={inputStyle}
+            autoFocus
             disabled={loading}
           />
 
@@ -160,7 +166,7 @@ export default function CustomerLogin() {
             }}
             disabled={loading}
           >
-            {loading ? 'Logging in...' : 'Login'}
+            {loading ? 'Checking...' : 'Enter Portal'}
           </button>
         </form>
 
@@ -170,7 +176,7 @@ export default function CustomerLogin() {
           fontSize: theme.typography.fontSizes.sm,
           color: theme.colors.subtleText
         }}>
-          Contact support if you need help accessing your account
+          Login with registered email address. Contact support if you need an account.
         </div>
       </div>
     </div>
