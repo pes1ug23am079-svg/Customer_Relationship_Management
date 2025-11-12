@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import App from './App.jsx'
-import CustomerLogin from './pages/CustomerLogin.jsx'
+import CustomerLogin from './Pages/CustomerLogin.jsx'
 import ThemeContext from './theme/ThemeContext.jsx'
 import themes from './theme/theme.js'
 

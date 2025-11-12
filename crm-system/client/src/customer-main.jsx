@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import CustomerLogin from './pages/CustomerLogin.jsx'
+import CustomerLogin from './Pages/CustomerLogin.jsx'
 import ThemeContext from './theme/ThemeContext.jsx'
 import themes from './theme/theme.js'
 

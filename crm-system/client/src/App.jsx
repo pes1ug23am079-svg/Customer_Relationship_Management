@@ -13,7 +13,7 @@ import NewLeads from "./Pages/NewLeads.jsx";
 import CustomerProfiles from "./Pages/CustomerProfiles.jsx";
 import SupportTickets from "./Pages/SupportTickets.jsx";
 import BusinessDashboard from "./Pages/BusinessDashboard.jsx";
-import CustomerTokenManager from "./pages/CustomerTokenManager.jsx";
+import CustomerTokenManager from "./Pages/CustomerTokenManager.jsx";
 
 // Inject Roboto Mono font
 const robotoMono = document.createElement("link");
