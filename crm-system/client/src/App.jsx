@@ -9,7 +9,7 @@ import ThemeContext from "./theme/ThemeContext";
 // Import wrapper + other pages
 import PipelinePage from "./Pages/PipelinePage.jsx";
 import NewLeads from "./Pages/NewLeads.jsx";
-import LeadManagement from "./Pages/LeadManagement.jsx";
+// LeadManagement page removed — assignment & convert now live inside NewLeads
 import CustomerProfiles from "./Pages/CustomerProfiles.jsx";
 import SupportTickets from "./Pages/SupportTickets.jsx";
 import BusinessDashboard from "./Pages/BusinessDashboard.jsx";
@@ -132,11 +132,6 @@ export default function App() {
       onClick: () => setActiveView("leads"),
     },
     {
-      label: "Lead Management",
-      icon: ManagementIcon, // ✅ Change from LeadsIcon to ManagementIcon
-      onClick: () => setActiveView("leadmanagement"),
-    },
-    {
       label: "Customer Profiles",
       icon: ProfilesIcon,
       onClick: () => setActiveView("profiles"),
@@ -214,7 +209,6 @@ export default function App() {
             <PipelinePage onBack={() => setActiveView(null)} />
           )}
           {activeView === "leads" && <NewLeads />}
-          {activeView === "leadmanagement" && <LeadManagement />}
           {activeView === "profiles" && <CustomerProfiles />}
           {activeView === "tickets" && <SupportTickets />}
           {activeView === "dashboard" && <BusinessDashboard />}
