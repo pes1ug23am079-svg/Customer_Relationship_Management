@@ -3,16 +3,19 @@
 import React, { useEffect, useState } from "react";
 import { useTheme } from "../theme/ThemeContext";
 import * as forecastService from "../services/forecast";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 
 export default function BusinessDashboard() {
   const { theme } = useTheme();
   const [forecast, setForecast] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [dateRange, setDateRange] = useState("all"); // Date range filter
 
   useEffect(() => {
     loadForecast();
-  }, []);
+  }, [dateRange]);
 
   const loadForecast = async () => {
     try {
@@ -34,6 +37,207 @@ export default function BusinessDashboard() {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(value);
+  };
+
+  const getDateRangeText = () => {
+    const options = {
+      "7days": "Last 7 Days",
+      "30days": "Last 30 Days",
+      "90days": "Last Quarter",
+      "6months": "Last 6 Months",
+      ytd: "Year to Date",
+      all: "All Time",
+    };
+    return options[dateRange] || "All Time";
+  };
+
+  const downloadPDF = async () => {
+    try {
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      // Header
+      pdf.setFontSize(20);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("SALES PERFORMANCE REPORT", pageWidth / 2, 20, {
+        align: "center",
+      });
+
+      pdf.setFontSize(12);
+      pdf.setFont("helvetica", "normal");
+      pdf.text("CRM System", pageWidth / 2, 28, { align: "center" });
+      pdf.text(`Date Range: ${getDateRangeText()}`, pageWidth / 2, 35, {
+        align: "center",
+      });
+      pdf.text(
+        `Generated: ${new Date().toLocaleDateString()}`,
+        pageWidth / 2,
+        42,
+        { align: "center" }
+      );
+
+      // Line separator
+      pdf.setLineWidth(0.5);
+      pdf.line(20, 45, pageWidth - 20, 45);
+
+      // Executive Summary Box
+      let yPos = 55;
+      pdf.setFontSize(14);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("EXECUTIVE SUMMARY", 20, yPos);
+
+      yPos += 8;
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "normal");
+      pdf.rect(20, yPos, pageWidth - 40, 35);
+
+      yPos += 7;
+      pdf.text(
+        `Total Opportunities: ${
+          forecast.totalOpportunities + forecast.wonDeals + forecast.lostDeals
+        }`,
+        25,
+        yPos
+      );
+      yPos += 6;
+      pdf.text(`Open Deals: ${forecast.totalOpportunities}`, 25, yPos);
+      yPos += 6;
+      pdf.text(`Won Deals: ${forecast.wonDeals}`, 25, yPos);
+      yPos += 6;
+      pdf.text(`Lost Deals: ${forecast.lostDeals}`, 25, yPos);
+      yPos += 6;
+      pdf.text(
+        `Total Revenue: ${formatCurrency(forecast.actualRevenue)}`,
+        25,
+        yPos
+      );
+      yPos += 6;
+      pdf.text(`Win Rate: ${forecast.winRate}%`, 25, yPos);
+
+      // Key Metrics Section
+      yPos += 15;
+      pdf.setFontSize(14);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("KEY METRICS", 20, yPos);
+
+      // Metrics Grid (All 6 metrics)
+      yPos += 8;
+      const metrics = [
+        {
+          label: "Actual Revenue",
+          value: formatCurrency(forecast.actualRevenue),
+        },
+        {
+          label: "Revenue This Month",
+          value: formatCurrency(forecast.revenueThisMonth),
+        },
+        {
+          label: "Avg Days to Close",
+          value: `${forecast.avgDaysToClose} days`,
+        },
+        {
+          label: "Pipeline Value",
+          value: formatCurrency(forecast.totalPipelineValue),
+        },
+        { label: "Win Rate", value: `${forecast.winRate}%` },
+        {
+          label: "Lost Deals Value",
+          value: formatCurrency(forecast.lostValue),
+        },
+      ];
+
+      const boxWidth = (pageWidth - 50) / 3;
+      const boxHeight = 20;
+
+      metrics.forEach((metric, idx) => {
+        const col = idx % 3;
+        const row = Math.floor(idx / 3);
+        const x = 20 + col * boxWidth;
+        const y = yPos + row * (boxHeight + 5);
+
+        pdf.setFillColor(240, 240, 240);
+        pdf.rect(x, y, boxWidth - 5, boxHeight, "F");
+
+        pdf.setFontSize(8);
+        pdf.setFont("helvetica", "normal");
+        pdf.text(metric.label, x + boxWidth / 2 - 2.5, y + 6, {
+          align: "center",
+        });
+
+        pdf.setFontSize(12);
+        pdf.setFont("helvetica", "bold");
+        pdf.text(metric.value, x + boxWidth / 2 - 2.5, y + 14, {
+          align: "center",
+        });
+      });
+
+      // Capture Revenue Chart
+      yPos += 60;
+      const chartElement = document.getElementById("revenue-chart");
+      if (chartElement) {
+        const chartCanvas = await html2canvas(chartElement, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+        });
+        const chartImg = chartCanvas.toDataURL("image/png");
+
+        pdf.setFontSize(12);
+        pdf.setFont("helvetica", "bold");
+        pdf.text("REVENUE TREND", 20, yPos);
+
+        yPos += 5;
+        const chartWidth = pageWidth - 40;
+        const chartHeight = 50;
+        pdf.addImage(chartImg, "PNG", 20, yPos, chartWidth, chartHeight);
+        yPos += chartHeight + 10;
+      }
+
+      // Capture Pipeline Breakdown
+      const pipelineElement = document.getElementById("pipeline-breakdown");
+      if (pipelineElement) {
+        const pipelineCanvas = await html2canvas(pipelineElement, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+        });
+        const pipelineImg = pipelineCanvas.toDataURL("image/png");
+
+        pdf.setFontSize(12);
+        pdf.setFont("helvetica", "bold");
+        pdf.text("PIPELINE BREAKDOWN BY STAGE", 20, yPos);
+
+        yPos += 5;
+        const pipelineWidth = pageWidth - 40;
+        const pipelineHeight = 60;
+        pdf.addImage(
+          pipelineImg,
+          "PNG",
+          20,
+          yPos,
+          pipelineWidth,
+          pipelineHeight
+        );
+      }
+
+      // Footer
+      pdf.setFontSize(8);
+      pdf.setFont("helvetica", "italic");
+      pdf.text(
+        `Generated by CRM System | Page 1`,
+        pageWidth / 2,
+        pageHeight - 10,
+        { align: "center" }
+      );
+
+      // Save PDF
+      const fileName = `Sales_Report_${
+        new Date().toISOString().split("T")[0]
+      }.pdf`;
+      pdf.save(fileName);
+    } catch (err) {
+      console.error("Failed to generate PDF:", err);
+      alert("Failed to generate PDF. Please try again.");
+    }
   };
 
   const card = {
@@ -75,21 +279,84 @@ export default function BusinessDashboard() {
         color: theme.colors.text,
       }}
     >
-      <h2
+      {/* Header with Title and Controls */}
+      <div
         style={{
-          marginTop: 0,
-          fontSize: theme.typography.fontSizes.xl,
-          fontWeight: 700,
-          color: theme.colors.primary,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: theme.spacing.md,
         }}
       >
-        Business Dashboard
-      </h2>
-      <p style={{ color: theme.colors.subtleText, marginTop: -8 }}>
-        Sales performance and revenue analytics
-      </p>
+        <div>
+          <h2
+            style={{
+              marginTop: 0,
+              marginBottom: 4,
+              fontSize: theme.typography.fontSizes.xl,
+              fontWeight: 700,
+              color: theme.colors.primary,
+            }}
+          >
+            Business Dashboard
+          </h2>
+          <p style={{ color: theme.colors.subtleText, margin: 0 }}>
+            Sales performance and revenue analytics
+          </p>
+        </div>
 
-      {/* Top 4 Key Metrics */}
+        <div
+          style={{
+            display: "flex",
+            gap: theme.spacing.sm,
+            alignItems: "center",
+          }}
+        >
+          {/* Date Range Filter */}
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value)}
+            style={{
+              padding: `${theme.spacing.sm}px ${theme.spacing.md}px`,
+              borderRadius: theme.radii.medium,
+              border: `1px solid ${theme.colors.border}`,
+              background: theme.colors.surface,
+              color: theme.colors.text,
+              cursor: "pointer",
+              fontSize: theme.typography.fontSizes.sm,
+            }}
+          >
+            <option value="7days">Last 7 Days</option>
+            <option value="30days">Last 30 Days</option>
+            <option value="90days">Last Quarter</option>
+            <option value="6months">Last 6 Months</option>
+            <option value="ytd">Year to Date</option>
+            <option value="all">All Time</option>
+          </select>
+
+          {/* Download PDF Button */}
+          <button
+            onClick={downloadPDF}
+            style={{
+              padding: `${theme.spacing.sm}px ${theme.spacing.lg}px`,
+              borderRadius: theme.radii.medium,
+              border: "none",
+              background: "black",
+              color: "#fff",
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: theme.typography.fontSizes.sm,
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+            }}
+          >
+            Download PDF
+          </button>
+        </div>
+      </div>
+
+      {/* Top 4 Key Metrics (Webpage View) */}
       <div
         style={{
           display: "grid",
@@ -210,7 +477,7 @@ export default function BusinessDashboard() {
       </div>
 
       {/* Revenue Trend */}
-      <div style={{ ...card, marginTop: theme.spacing.lg }}>
+      <div id="revenue-chart" style={{ ...card, marginTop: theme.spacing.lg }}>
         <h3 style={{ marginTop: 0, fontSize: theme.typography.fontSizes.lg }}>
           Revenue Trend (Last 6 Months)
         </h3>
@@ -274,7 +541,10 @@ export default function BusinessDashboard() {
       </div>
 
       {/* Pipeline by Stage */}
-      <div style={{ ...card, marginTop: theme.spacing.lg }}>
+      <div
+        id="pipeline-breakdown"
+        style={{ ...card, marginTop: theme.spacing.lg }}
+      >
         <h3 style={{ marginTop: 0, fontSize: theme.typography.fontSizes.lg }}>
           Pipeline by Stage
         </h3>
