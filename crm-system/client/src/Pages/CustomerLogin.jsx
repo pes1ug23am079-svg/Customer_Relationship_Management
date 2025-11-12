@@ -176,7 +176,7 @@ export default function CustomerLogin() {
       <div style={card}>
         {/* Back Button */}
         <button
-          onClick={() => window.history.back()}
+          onClick={() => { window.location.href = '/'; }}
           style={{
             position: 'absolute',
             left: theme.spacing.xl,
