@@ -30,7 +30,7 @@ export default function PipelinePage({ onBack }) {
     <div style={{ fontFamily: theme.typography.fontFamily, background: 'transparent', color: theme.colors.text }}>
       {/* Minimal title to match other pages */}
       <div style={{ padding: `${theme.spacing.sm}px ${theme.spacing.lg}px`, marginBottom: theme.spacing.sm }}>
-        <h2 style={{ fontSize: theme.typography.fontSizes.xl, fontWeight: 700, margin: 0, color: theme.colors.primary }}>CRM Pipeline</h2>
+  <h2 style={{ fontSize: theme.typography.fontSizes.xl, fontWeight: 700, margin: 0, color: theme.colors.primary }}>Opportunities Pipeline</h2>
         <p style={{ margin: '6px 0 0', color: theme.colors.subtleText }}>Manage your opportunities using the pipeline board below.</p>
       </div>
 

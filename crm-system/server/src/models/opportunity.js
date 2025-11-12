@@ -12,6 +12,10 @@ const OpportunitySchema = new mongoose.Schema({
   },
   order: { type: Number, default: 0 },
 
+  // Assigned sales representative (mirrors lead assignment at conversion time)
+  assignedTo: { type: String },
+  assignedToName: { type: String },
+
   // Forecasting fields
   value: { type: Number, default: 1000 }, // Fixed $1000 per deal
   probability: { type: Number, default: 0 },

@@ -20,6 +20,8 @@ export default function NewLeads() {
   const [reps, setReps] = useState([])
   const [formError, setFormError] = useState('')
   const [shake, setShake] = useState(false)
+  // lastCreatedId was used to show controls only for the latest lead.
+  // We now always show assign/convert controls for every lead.
   const [lastCreatedId, setLastCreatedId] = useState(null)
 
   const [form, setForm] = useState({
@@ -77,11 +79,10 @@ export default function NewLeads() {
         const updated = await updateLead(editing._id, form)
         setLeads((prev) => prev.map((l) => (l._id === updated._id ? updated : l)))
       } else {
-        const created = await createLead(form)
-        setLeads((prev) => [created, ...prev])
-        // mark this lead as the most recently created so we can show
-        // the assign/convert controls right below it
-        setLastCreatedId(created._id)
+  const created = await createLead(form)
+  setLeads((prev) => [created, ...prev])
+  // keep for potential future highlighting (no longer used to gate controls)
+  setLastCreatedId(created._id)
       }
   setForm({ name: '', email: '', source: '', notes: '' })
       setEditing(null)
@@ -212,10 +213,10 @@ export default function NewLeads() {
         `}
       </style>
 
-      <h2 style={{ marginTop: 0, fontSize: theme.typography.fontSizes.xl, fontWeight: 700, color: theme.colors.primary }}>
+      <h2 style={{ marginTop: 0, fontSize: theme.typography.fontSizes.xl, fontWeight: 700, color: theme.colors.primary, textAlign: 'center' }}>
         New Leads
       </h2>
-      <p style={{ color: theme.colors.subtleText, marginTop: -8 }}>
+      <p style={{ color: theme.colors.subtleText, marginTop: -8, textAlign: 'center' }}>
         Add and manage incoming leads with a cleaner, brighter layout.
       </p>
 
@@ -311,45 +312,46 @@ export default function NewLeads() {
 
                 {l.notes && <div style={{ marginTop: theme.spacing.sm, color: theme.colors.text }}>{l.notes}</div>}
 
-                {/* Show assign + convert controls under the newly created lead only */}
-                {l._id === lastCreatedId && (
-                  <div style={{ marginTop: theme.spacing.sm, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'flex-start' }}>
-                    <select
-                      value={l.assignedTo || LeadManagementController.getAssignment(l._id) || ''}
-                      onChange={(e) => assign(l._id, e.target.value)}
-                      style={{
-                        padding: theme.spacing.sm,
-                        borderRadius: theme.radii.medium,
-                        border: `1px solid ${theme.colors.border}`,
-                        background: theme.colors.surface,
-                        width: 160,
-                        boxSizing: 'border-box'
-                      }}
-                    >
-                      <option value="">Unassigned</option>
-                      {reps.map((r) => (
-                        <option key={r.id} value={r.id}>{r.name}</option>
-                      ))}
-                    </select>
+                {/* Always show assign + convert controls. After conversion, keep them visible. */}
+                <div style={{ marginTop: theme.spacing.sm, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'flex-start' }}>
+                  <select
+                    value={l.assignedTo || LeadManagementController.getAssignment(l._id) || ''}
+                    onChange={(e) => assign(l._id, e.target.value)}
+                    disabled={!!l.converted}
+                    style={{
+                      padding: theme.spacing.sm,
+                      borderRadius: theme.radii.medium,
+                      border: `1px solid ${theme.colors.border}`,
+                      background: theme.colors.surface,
+                      width: 180,
+                      boxSizing: 'border-box',
+                      opacity: l.converted ? 0.7 : 1
+                    }}
+                    title={l.converted ? 'Converted leads keep their original assignee' : 'Assign to a sales rep'}
+                  >
+                    <option value="">Unassigned</option>
+                    {reps.map((r) => (
+                      <option key={r.id} value={r.id}>{r.name}</option>
+                    ))}
+                  </select>
 
-                    <button
-                      onClick={() => handleConvert(l)}
-                      disabled={!(l.assignedTo || LeadManagementController.getAssignment(l._id)) || l.converted}
-                      style={{
-                        padding: `${theme.spacing.sm}px ${theme.spacing.lg}px`,
-                        borderRadius: theme.radii.medium,
-                        border: 'none',
-                        background: !(l.assignedTo || LeadManagementController.getAssignment(l._id)) || l.converted ? '#95a5a6' : '#27ae60',
-                        color: '#fff',
-                        cursor: 'pointer',
-                        minWidth: 160,
-                        boxSizing: 'border-box'
-                      }}
-                    >
-                      {l.converted ? 'Converted' : 'Convert'}
-                    </button>
-                  </div>
-                )}
+                  <button
+                    onClick={() => handleConvert(l)}
+                    disabled={!(l.assignedTo || LeadManagementController.getAssignment(l._id)) || l.converted}
+                    style={{
+                      padding: `${theme.spacing.sm}px ${theme.spacing.lg}px`,
+                      borderRadius: theme.radii.medium,
+                      border: 'none',
+                      background: !(l.assignedTo || LeadManagementController.getAssignment(l._id)) || l.converted ? '#95a5a6' : '#27ae60',
+                      color: '#fff',
+                      cursor: 'pointer',
+                      minWidth: 160,
+                      boxSizing: 'border-box'
+                    }}
+                  >
+                    {l.converted ? 'Converted' : 'Convert'}
+                  </button>
+                </div>
 
                 {/* stages removed - no status shown */}
               </div>

@@ -73,6 +73,37 @@ exports.update = async (req, res) => {
       runValidators: true,
     });
     if (!lead) return res.status(404).json({ error: "Lead not found" });
+    // If lead is linked to an opportunity, propagate changes
+    try {
+      if (lead.opportunityId) {
+        const Opportunity = require("../models/opportunity");
+        const oppUpdate = {};
+        if (Object.prototype.hasOwnProperty.call(payload, "name")) {
+          oppUpdate.name = lead.name;
+        }
+        if (Object.prototype.hasOwnProperty.call(payload, "email") || Object.prototype.hasOwnProperty.call(payload, "name")) {
+          oppUpdate.contact = lead.email || "No email provided";
+        }
+        if (Object.prototype.hasOwnProperty.call(payload, "notes") || Object.prototype.hasOwnProperty.call(payload, "name")) {
+          oppUpdate.issue = lead.notes || `Opportunity for ${lead.name}`;
+        }
+        if (
+          Object.prototype.hasOwnProperty.call(payload, "assignedTo") ||
+          Object.prototype.hasOwnProperty.call(payload, "assignedToName")
+        ) {
+          if (lead.assignedTo) oppUpdate.assignedTo = lead.assignedTo;
+          if (lead.assignedToName) oppUpdate.assignedToName = lead.assignedToName;
+        }
+        if (Object.keys(oppUpdate).length > 0) {
+          await Opportunity.findByIdAndUpdate(lead.opportunityId, oppUpdate, {
+            new: true,
+            runValidators: false,
+          });
+        }
+      }
+    } catch (syncErr) {
+      console.error("Failed to sync lead changes to opportunity:", syncErr);
+    }
     res.json({ data: lead });
   } catch (err) {
     console.error("update lead error:", err);
@@ -90,6 +121,18 @@ exports.remove = async (req, res) => {
       return res.status(400).json({ error: "Invalid id" });
     const lead = await Lead.findByIdAndDelete(id);
     if (!lead) return res.status(404).json({ error: "Lead not found" });
+
+    // If lead had an associated opportunity, delete it as well (cascade delete)
+    try {
+      if (lead.opportunityId) {
+        const Opportunity = require("../models/opportunity");
+        await Opportunity.findByIdAndDelete(lead.opportunityId);
+      }
+    } catch (cascadeErr) {
+      // Don't fail the lead deletion if cascade fails; just log it
+      console.error("Cascade delete opportunity for lead failed:", cascadeErr);
+    }
+
     res.json({ data: lead });
   } catch (err) {
     console.error("remove lead error:", err);
@@ -123,6 +166,8 @@ exports.convertToOpportunity = async (req, res) => {
       name: lead.name,
       issue: lead.notes || req.body.issue || `Opportunity for ${lead.name}`,
       contact: lead.email || "No email provided",
+      assignedTo: lead.assignedTo || undefined,
+      assignedToName: lead.assignedToName || undefined,
       history: req.body.history || [],
       stage: "new",
       order: 0,

@@ -291,7 +291,7 @@ export default function PipelineBoard({ onExport }) {
                                   color: theme.colors.subtleText,
                                 }}
                               >
-                                {opp.issue}
+                                <strong>Assigned Rep:</strong> {opp.assignedToName || "—"}
                               </div>
                             </div>
                           </div>
@@ -345,13 +345,8 @@ export default function PipelineBoard({ onExport }) {
               <strong>Issue:</strong> {selectedCustomer.issue}
             </p>
             <p>
-              <strong>Order History:</strong>
+              <strong>Assigned Rep:</strong> {selectedCustomer.assignedToName || "—"}
             </p>
-            <ul>
-              {selectedCustomer.history?.map((order, idx) => (
-                <li key={idx}>{order}</li>
-              ))}
-            </ul>
             <button
               onClick={() => setSelectedCustomer(null)}
               style={{
