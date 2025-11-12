@@ -16,6 +16,9 @@ const seedData = [
     history: ["Order #1234 - $250", "Order #1256 - $180"],
     stage: "new",
     order: 0,
+    value: 1000,
+    status: "open",
+    expectedCloseDate: new Date("2025-12-15"),
   },
   {
     name: "Bob Singh",
@@ -24,6 +27,9 @@ const seedData = [
     history: ["Order #1201 - $90"],
     stage: "new",
     order: 1,
+    value: 1000,
+    status: "open",
+    expectedCloseDate: new Date("2025-11-25"),
   },
   {
     name: "Daniel Kim",
@@ -32,6 +38,9 @@ const seedData = [
     history: ["Order #1300 - $75"],
     stage: "new",
     order: 2,
+    value: 1000,
+    status: "open",
+    expectedCloseDate: new Date("2025-12-01"),
   },
   {
     name: "Chitra Rao",
@@ -40,6 +49,9 @@ const seedData = [
     history: ["Order #1199 - $300", "Order #1220 - $150"],
     stage: "inProgress",
     order: 0,
+    value: 1000,
+    status: "open",
+    expectedCloseDate: new Date("2025-11-20"),
   },
   {
     name: "Elena Garcia",
@@ -48,6 +60,9 @@ const seedData = [
     history: ["Order #1288 - $200", "Order #1299 - $120"],
     stage: "inProgress",
     order: 1,
+    value: 1000,
+    status: "open",
+    expectedCloseDate: new Date("2025-11-30"),
   },
   {
     name: "Farhan Ali",
@@ -56,6 +71,9 @@ const seedData = [
     history: ["Order #1277 - $95"],
     stage: "escalated",
     order: 0,
+    value: 1000,
+    status: "open",
+    expectedCloseDate: new Date("2025-12-10"),
   },
   {
     name: "Grace Lee",
@@ -64,6 +82,9 @@ const seedData = [
     history: ["Order #1310 - $150"],
     stage: "resolved",
     order: 0,
+    value: 1000,
+    status: "won",
+    closeDate: new Date("2025-11-15"),
   },
 ];
 

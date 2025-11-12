@@ -143,7 +143,7 @@ export default function PipelineBoard({ onExport }) {
   }
 
   return (
-    <>
+    <div>
       <DragDropContext onDragEnd={onDragEnd}>
         <div
           style={{
@@ -213,40 +213,67 @@ export default function PipelineBoard({ onExport }) {
                               ...provided.draggableProps.style,
                             }}
                           >
-                            {/* Delete button in top-right corner */}
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation(); // Prevent card click from firing
-                                handleDelete(opp._id, opp.name);
-                              }}
-                              style={{
-                                position: "absolute",
-                                top: "6px",
-                                right: "6px",
-                                background: theme.colors.danger || "#e74c3c",
-                                color: "#fff",
-                                border: "none",
-                                borderRadius: "4px",
-                                width: "22px",
-                                height: "22px",
-                                cursor: "pointer",
-                                fontSize: "14px",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                padding: 0,
-                                opacity: 0.8,
-                                transition: "opacity 0.2s",
-                              }}
-                              onMouseEnter={(e) =>
-                                (e.target.style.opacity = "1")
-                              }
-                              onMouseLeave={(e) =>
-                                (e.target.style.opacity = "0.8")
-                              }
-                            >
-                              ×
-                            </button>
+                            {/* Delete button - only show if NOT resolved */}
+                            {opp.stage !== "resolved" && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDelete(opp._id, opp.name);
+                                }}
+                                style={{
+                                  position: "absolute",
+                                  top: "6px",
+                                  right: "6px",
+                                  background: theme.colors.danger || "#e74c3c",
+                                  color: "#fff",
+                                  border: "none",
+                                  borderRadius: "4px",
+                                  width: "22px",
+                                  height: "22px",
+                                  cursor: "pointer",
+                                  fontSize: "14px",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  padding: 0,
+                                  opacity: 0.8,
+                                  transition: "opacity 0.2s",
+                                }}
+                                onMouseEnter={(e) =>
+                                  (e.target.style.opacity = "1")
+                                }
+                                onMouseLeave={(e) =>
+                                  (e.target.style.opacity = "0.8")
+                                }
+                              >
+                                ×
+                              </button>
+                            )}
+
+                            {/* Show checkmark for resolved deals */}
+                            {opp.stage === "resolved" && (
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  top: "6px",
+                                  right: "6px",
+                                  background: "#27ae60",
+                                  color: "#fff",
+                                  border: "none",
+                                  borderRadius: "4px",
+                                  width: "22px",
+                                  height: "22px",
+                                  fontSize: "14px",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  padding: 0,
+                                }}
+                                title="Deal closed - cannot be deleted"
+                              >
+                                ✓
+                              </div>
+                            )}
 
                             {/* Card content - make clickable for details */}
                             <div onClick={() => setSelectedCustomer(opp)}>
@@ -342,6 +369,6 @@ export default function PipelineBoard({ onExport }) {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
