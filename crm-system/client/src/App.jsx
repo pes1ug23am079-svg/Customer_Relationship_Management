@@ -13,6 +13,7 @@ import LeadManagement from "./Pages/LeadManagement.jsx";
 import CustomerProfiles from "./Pages/CustomerProfiles.jsx";
 import SupportTickets from "./Pages/SupportTickets.jsx";
 import BusinessDashboard from "./Pages/BusinessDashboard.jsx";
+import CustomerTokenManager from "./pages/CustomerTokenManager.jsx";
 
 // Inject Roboto Mono font
 const robotoMono = document.createElement("link");
@@ -62,6 +63,23 @@ const ManagementIcon = (
     <path d="M12 2l9 4.5v9L12 20l-9-4.5v-9L12 2z" />
     <path d="M12 11V2M12 20v-9" />
     <path d="M3 6.5l9 4.5M21 6.5l-9 4.5" />
+  </svg>
+);
+
+const TokenIcon = (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="28"
+    height="28"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+  >
+    <rect x="4" y="4" width="16" height="16" rx="2" />
+    <path d="M9 9h.01M15 9h.01M9 15h6" />
+    <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
   </svg>
 );
 
@@ -147,6 +165,11 @@ export default function App() {
       onClick: () => setActiveView("tickets"),
     },
     {
+      label: "Customer Tokens",
+      icon: TokenIcon,
+      onClick: () => setActiveView("tokens"),
+    },
+    {
       label: "Business Dashboard",
       icon: DashboardIcon,
       onClick: () => setActiveView("dashboard"),
@@ -217,6 +240,7 @@ export default function App() {
           {activeView === "leadmanagement" && <LeadManagement />}
           {activeView === "profiles" && <CustomerProfiles />}
           {activeView === "tickets" && <SupportTickets />}
+          {activeView === "tokens" && <CustomerTokenManager />}
           {activeView === "dashboard" && <BusinessDashboard />}
         </div>
 
