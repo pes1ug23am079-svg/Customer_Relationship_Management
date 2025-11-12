@@ -73,12 +73,22 @@ exports.update = async (req, res) => {
     const payload = { ...req.body }
     if (payload._id) delete payload._id
     payload.updatedAt = Date.now()
+    
+    // Log the assignment if present
+    if (payload.assignedTo) {
+      console.log(`✅ Assigning ticket ${id} to: ${payload.assignedTo}`)
+    }
+    
     // validate enums if provided
     if (payload.priority && !['low', 'medium', 'high'].includes(payload.priority)) delete payload.priority
     if (payload.status && !['new', 'in-progress', 'resolved', 'escalated'].includes(payload.status)) delete payload.status
 
     const ticket = await Ticket.findByIdAndUpdate(id, payload, { new: true, runValidators: true })
     if (!ticket) return res.status(404).json({ error: 'Ticket not found' })
+    
+    // Log the updated ticket
+    console.log(`📝 Ticket updated: ${ticket._id}, assignedTo: ${ticket.assignedTo}`)
+    
     res.json({ data: ticket })
   } catch (err) {
     console.error('update ticket error:', err)

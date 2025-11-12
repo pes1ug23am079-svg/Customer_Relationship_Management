@@ -10,6 +10,7 @@ const customersRouter = require("./routes/customerRoutes");
 const leadsRouter = require("./routes/leadRoutes");
 const opportunitiesRouter = require("./routes/opportunityRoutes");
 const ticketsRouter = require("./routes/ticketRoutes");
+const employeesRouter = require("./routes/employeeRoutes");
 
 dotenv.config();
 
@@ -24,6 +25,7 @@ app.use("/api/customers", customersRouter);
 app.use("/api/leads", leadsRouter);
 app.use("/api/opportunities", opportunitiesRouter);
 app.use("/api/tickets", ticketsRouter);
+app.use("/api/employees", employeesRouter);
 
 // Customer authentication
 try {
