@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { useTheme } from '../theme/ThemeContext'
 import { fetchTickets, createTicket, updateTicket, deleteTicket } from '../services/tickets'
+import { fetchEmployees } from '../services/employees'
 
 export default function SupportTickets() {
   const { theme } = useTheme()
@@ -12,6 +13,35 @@ export default function SupportTickets() {
   const [editing, setEditing] = useState(null)
   const [formError, setFormError] = useState('')
   const [shake, setShake] = useState(false)
+  const [assigningTicket, setAssigningTicket] = useState(null)
+  const [assigningEmployee, setAssigningEmployee] = useState('')
+  const [employees, setEmployees] = useState([])
+
+  // Load employees from backend on component mount
+  useEffect(() => {
+    const loadEmployees = async () => {
+      try {
+        const res = await fetchEmployees()
+        console.log('Employees API response:', res)
+        
+        // Handle different response structures
+        const empList = res.data || res || []
+        setEmployees(empList)
+        console.log('Loaded employees:', empList)
+      } catch (err) {
+        console.error('Failed to load employees:', err)
+        // Fallback to hardcoded employees
+        const fallbackEmployees = [
+          { id: 'emp_john', name: 'John Smith' },
+          { id: 'emp_priya', name: 'Priya Patel' },
+          { id: 'emp_rahul', name: 'Rahul Verma' }
+        ]
+        setEmployees(fallbackEmployees)
+        console.log('Using fallback employees:', fallbackEmployees)
+      }
+    }
+    loadEmployees()
+  }, [])
 
   const [form, setForm] = useState({
     name: '',
@@ -108,6 +138,57 @@ export default function SupportTickets() {
     }
   }
 
+  const handleAssignEmployee = async () => {
+    console.log('handleAssignEmployee called')
+    console.log('assigningTicket:', assigningTicket)
+    console.log('assigningEmployee:', assigningEmployee)
+    console.log('employees list:', employees)
+    
+    if (!assigningTicket || !assigningEmployee) {
+      alert('Please select an employee')
+      return
+    }
+
+    try {
+      const employee = employees.find((e) => e.id === assigningEmployee)
+      console.log('Found employee:', employee)
+      
+      if (!employee) {
+        alert('Employee not found')
+        return
+      }
+
+      console.log('Assigning ticket', assigningTicket._id, 'to', employee.name)
+      
+      const response = await updateTicket(assigningTicket._id, {
+        assignedTo: employee.name
+      })
+      
+      console.log('Updated ticket response:', response)
+      
+      // Update the tickets list with the new ticket data
+      if (response && response._id) {
+        setTickets((prev) =>
+          prev.map((t) =>
+            t._id === response._id
+              ? { ...t, assignedTo: response.assignedTo || employee.name }
+              : t
+          )
+        )
+      }
+      
+      // Close modal and reset
+      setAssigningTicket(null)
+      setAssigningEmployee('')
+      
+      // Show success message
+      console.log('Ticket assigned successfully')
+    } catch (err) {
+      console.error('assign ticket error:', err)
+      alert('Failed to assign ticket: ' + (err.message || 'Unknown error'))
+    }
+  }
+
   // Theme-driven UI utilities (copied from NewLeads style patterns)
   const card = {
     padding: theme.spacing.lg,
@@ -156,6 +237,177 @@ export default function SupportTickets() {
       <style>
         {`@keyframes shake { 0%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)} }`}
       </style>
+
+      {/* Assignment Modal */}
+      {assigningTicket && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.6)',
+          backdropFilter: theme.glassCard?.backdropFilter || 'blur(4px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: theme.glassCard?.background || theme.colors.surface,
+            border: theme.glassCard?.border || `1px solid ${theme.colors.border}`,
+            backdropFilter: theme.glassCard?.backdropFilter || 'none',
+            borderRadius: theme.radii.large,
+            padding: `${theme.spacing.xl}px ${theme.spacing.lg}px`,
+            maxWidth: 450,
+            boxShadow: theme.shadows.float,
+            fontFamily: theme.typography.fontFamily
+          }}>
+            {/* Modal Header */}
+            <div style={{ 
+              fontSize: theme.typography.fontSizes.lg, 
+              fontWeight: 700, 
+              marginBottom: theme.spacing.lg, 
+              color: theme.colors.primary
+            }}>
+              Assign Employee
+            </div>
+            
+            {/* Ticket Info */}
+            <div style={{ 
+              marginBottom: theme.spacing.lg, 
+              padding: theme.spacing.md,
+              background: theme.colors.surface,
+              borderRadius: theme.radii.medium,
+              border: `1px solid ${theme.colors.border}`
+            }}>
+              <div style={{ 
+                fontSize: theme.typography.fontSizes.xs, 
+                color: theme.colors.subtleText,
+                marginBottom: theme.spacing.xs
+              }}>
+                TICKET
+              </div>
+              <div style={{ 
+                fontSize: theme.typography.fontSizes.md, 
+                fontWeight: 600,
+                color: theme.colors.text
+              }}>
+                {assigningTicket.subject}
+              </div>
+            </div>
+            
+            {/* Employee Dropdown */}
+            <div style={{ marginBottom: theme.spacing.lg }}>
+              <label style={{
+                display: 'block',
+                fontSize: theme.typography.fontSizes.sm,
+                color: theme.colors.subtleText,
+                marginBottom: theme.spacing.sm,
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px'
+              }}>
+                Select Employee
+              </label>
+              <select
+                value={assigningEmployee}
+                onChange={(e) => {
+                  console.log('Employee selected:', e.target.value)
+                  setAssigningEmployee(e.target.value)
+                }}
+                style={{
+                  ...inputStyle,
+                  width: '100%',
+                  fontFamily: theme.typography.fontFamily,
+                  fontSize: theme.typography.fontSizes.md,
+                  appearance: 'none',
+                  WebkitAppearance: 'none',
+                  MozAppearance: 'none',
+                  backgroundImage: 'none'
+                }}
+              >
+                <option value="" style={{ color: theme.colors.subtleText }}>Select an employee...</option>
+                {employees && employees.length > 0 ? (
+                  employees.map((emp) => {
+                    console.log('Rendering employee option:', emp)
+                    return (
+                      <option key={emp.id} value={emp.id} style={{ color: theme.colors.text }}>
+                        {emp.name}
+                      </option>
+                    )
+                  })
+                ) : (
+                  <option disabled style={{ color: theme.colors.subtleText }}>No employees available</option>
+                )}
+              </select>
+            </div>
+
+            {/* Button Group */}
+            <div style={{ 
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: theme.spacing.md
+            }}>
+              <button
+                onClick={handleAssignEmployee}
+                style={{ 
+                  ...button, 
+                  background: theme.colors.primary,
+                  color: theme.colors.surface,
+                  fontFamily: theme.typography.fontFamily,
+                  fontSize: theme.typography.fontSizes.sm,
+                  fontWeight: 700,
+                  padding: `${theme.spacing.md}px ${theme.spacing.lg}px`,
+                  border: 'none',
+                  cursor: 'pointer',
+                  borderRadius: theme.radii.medium,
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.opacity = '0.9'
+                  e.target.style.transform = 'translateY(-1px)'
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.opacity = '1'
+                  e.target.style.transform = 'translateY(0)'
+                }}
+              >
+                ✓ Assign
+              </button>
+              <button
+                onClick={() => {
+                  setAssigningTicket(null)
+                  setAssigningEmployee('')
+                }}
+                style={{ 
+                  ...button, 
+                  background: theme.colors.subtleText,
+                  color: theme.colors.surface,
+                  fontFamily: theme.typography.fontFamily,
+                  fontSize: theme.typography.fontSizes.sm,
+                  fontWeight: 700,
+                  padding: `${theme.spacing.md}px ${theme.spacing.lg}px`,
+                  border: 'none',
+                  cursor: 'pointer',
+                  borderRadius: theme.radii.medium,
+                  transition: 'all 0.2s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.opacity = '0.9'
+                  e.target.style.transform = 'translateY(-1px)'
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.opacity = '1'
+                  e.target.style.transform = 'translateY(0)'
+                }}
+              >
+                ✕ Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <h2 style={{ marginTop: 0, fontSize: theme.typography.fontSizes.xl, fontWeight: 700, color: theme.colors.primary, textAlign: 'center' }}>
         Support Tickets
@@ -280,6 +532,15 @@ export default function SupportTickets() {
                       Edit
                     </button>
                     <button
+                      onClick={() => {
+                        setAssigningTicket(t)
+                        setAssigningEmployee('')
+                      }}
+                      style={{ ...button, padding: '6px 10px', marginRight: 8, background: theme.colors.primary }}
+                    >
+                      Assign
+                    </button>
+                    <button
                       onClick={() => handleDelete(t)}
                       style={{ ...button, padding: '6px 10px', background: theme.colors.danger }}
                     >
@@ -289,6 +550,18 @@ export default function SupportTickets() {
                 </div>
 
                 {t.description && <div style={{ marginTop: theme.spacing.sm, color: theme.colors.text }}>{t.description}</div>}
+
+                <div style={{ marginTop: theme.spacing.md, padding: `${theme.spacing.sm} ${theme.spacing.md}`, background: theme.glassCard?.background || theme.colors.surface, borderRadius: theme.radii.medium, border: `1px solid ${theme.colors.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm, transition: 'all 0.2s ease' }}>
+                  <div>
+                    <div style={{ fontSize: theme.typography.fontSizes.xs, color: theme.colors.subtleText, marginBottom: 2, textTransform: 'uppercase', letterSpacing: 0.5 }}>Assigned Employee</div>
+                    <div style={{ fontSize: theme.typography.fontSizes.md, fontWeight: 600, color: t.assignedTo && t.assignedTo !== 'Unassigned' ? theme.colors.primary : theme.colors.subtleText }}>
+                      {t.assignedTo || 'Unassigned'}
+                    </div>
+                  </div>
+                  {t.assignedTo && t.assignedTo !== 'Unassigned' && (
+                    <div style={{ fontSize: '1.4em', opacity: 0.7 }}>✓</div>
+                  )}
+                </div>
 
                 <div style={{ marginTop: theme.spacing.sm, fontSize: theme.typography.fontSizes.sm, color: theme.colors.subtleText }}>
                   Ticket ID: {t._id} • Priority: {t.priority} • Status: {t.status}
