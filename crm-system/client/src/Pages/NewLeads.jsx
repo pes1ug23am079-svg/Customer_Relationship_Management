@@ -6,7 +6,9 @@ import {
   createLead,
   updateLead,
   deleteLead,
+  convertLeadToOpportunity,
 } from '../services/leads'
+import LeadManagementController from '../services/LeadManagementController'
 import { useTheme } from '../theme/ThemeContext'
 
 export default function NewLeads() {
@@ -15,8 +17,10 @@ export default function NewLeads() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [editing, setEditing] = useState(null)
+  const [reps, setReps] = useState([])
   const [formError, setFormError] = useState('')
   const [shake, setShake] = useState(false)
+  const [lastCreatedId, setLastCreatedId] = useState(null)
 
   const [form, setForm] = useState({
     name: '',
@@ -40,6 +44,7 @@ export default function NewLeads() {
 
   useEffect(() => {
     load()
+    setReps(LeadManagementController.getReps())
   }, [])
 
   const handleChange = (e) => {
@@ -74,6 +79,9 @@ export default function NewLeads() {
       } else {
         const created = await createLead(form)
         setLeads((prev) => [created, ...prev])
+        // mark this lead as the most recently created so we can show
+        // the assign/convert controls right below it
+        setLastCreatedId(created._id)
       }
   setForm({ name: '', email: '', source: '', notes: '' })
       setEditing(null)
@@ -103,6 +111,55 @@ export default function NewLeads() {
     } catch (err) {
       console.error('delete lead', err)
       alert('Failed to delete lead')
+    }
+  }
+
+  const assign = async (leadId, repId) => {
+    try {
+      const rep = LeadManagementController.getReps().find((r) => r.id === repId) || null
+      const payload = {
+        assignedTo: repId || undefined,
+        assignedToName: rep ? rep.name : undefined,
+      }
+
+      const updated = await updateLead(leadId, payload)
+      setLeads((prev) => prev.map((p) => (p._id === updated._id ? updated : p)))
+
+      // keep a local fallback so UI works offline
+      LeadManagementController.assignLead(leadId, repId)
+    } catch (err) {
+      console.error('assign lead', err)
+      alert('Failed to assign lead')
+    }
+  }
+
+  const handleConvert = async (lead) => {
+    // Only allow convert if assigned (either server-side or local assignment)
+    const assigned = lead.assignedTo || LeadManagementController.getAssignment(lead._id)
+    if (!assigned) {
+      alert('Assign the lead to a sales rep before converting to an opportunity.')
+      return
+    }
+
+    const confirmed = window.confirm(
+      `Convert \"${lead.name}\" to an opportunity?\\n\\n` +
+        `This will create a new opportunity in the sales pipeline.`
+    )
+
+    if (!confirmed) return
+
+    try {
+      await convertLeadToOpportunity(lead._id, { issue: `Opportunity for ${lead.name}`, history: [] })
+
+      alert(`✓ Successfully converted!\\n\\n\"${lead.name}\" is now an opportunity in your sales pipeline.`)
+
+      // reload leads to reflect conversion state
+      await load()
+      setLastCreatedId(null)
+    } catch (err) {
+      console.error('convert lead error:', err)
+      const errorMsg = err.response?.data?.error || 'Failed to convert lead'
+      alert(`Failed to convert lead: ${errorMsg}`)
     }
   }
 
@@ -253,6 +310,46 @@ export default function NewLeads() {
                 </div>
 
                 {l.notes && <div style={{ marginTop: theme.spacing.sm, color: theme.colors.text }}>{l.notes}</div>}
+
+                {/* Show assign + convert controls under the newly created lead only */}
+                {l._id === lastCreatedId && (
+                  <div style={{ marginTop: theme.spacing.sm, display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'flex-start' }}>
+                    <select
+                      value={l.assignedTo || LeadManagementController.getAssignment(l._id) || ''}
+                      onChange={(e) => assign(l._id, e.target.value)}
+                      style={{
+                        padding: theme.spacing.sm,
+                        borderRadius: theme.radii.medium,
+                        border: `1px solid ${theme.colors.border}`,
+                        background: theme.colors.surface,
+                        width: 160,
+                        boxSizing: 'border-box'
+                      }}
+                    >
+                      <option value="">Unassigned</option>
+                      {reps.map((r) => (
+                        <option key={r.id} value={r.id}>{r.name}</option>
+                      ))}
+                    </select>
+
+                    <button
+                      onClick={() => handleConvert(l)}
+                      disabled={!(l.assignedTo || LeadManagementController.getAssignment(l._id)) || l.converted}
+                      style={{
+                        padding: `${theme.spacing.sm}px ${theme.spacing.lg}px`,
+                        borderRadius: theme.radii.medium,
+                        border: 'none',
+                        background: !(l.assignedTo || LeadManagementController.getAssignment(l._id)) || l.converted ? '#95a5a6' : '#27ae60',
+                        color: '#fff',
+                        cursor: 'pointer',
+                        minWidth: 160,
+                        boxSizing: 'border-box'
+                      }}
+                    >
+                      {l.converted ? 'Converted' : 'Convert'}
+                    </button>
+                  </div>
+                )}
 
                 {/* stages removed - no status shown */}
               </div>

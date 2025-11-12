@@ -9,7 +9,7 @@ import ThemeContext from "./theme/ThemeContext";
 // Import wrapper + other pages
 import PipelinePage from "./Pages/PipelinePage.jsx";
 import NewLeads from "./Pages/NewLeads.jsx";
-import LeadManagement from "./Pages/LeadManagement.jsx";
+// LeadManagement page removed — assignment & convert now live inside NewLeads
 import CustomerProfiles from "./Pages/CustomerProfiles.jsx";
 import SupportTickets from "./Pages/SupportTickets.jsx";
 import BusinessDashboard from "./Pages/BusinessDashboard.jsx";
@@ -151,13 +151,32 @@ export default function App() {
   };
 
   const dockItems = [
-    { label: 'Manage Pipeline', icon: PipelineIcon, onClick: () => setActiveView('pipeline') },
-    { label: 'New Leads', icon: LeadsIcon, onClick: () => setActiveView('leads') },
-  { label: 'Lead Management', icon: LeadMgmtIcon, onClick: () => setActiveView('leadmanagement') },
-    { label: 'Customer Profiles', icon: ProfilesIcon, onClick: () => setActiveView('profiles') },
-    { label: 'Support Tickets', icon: TicketsIcon, onClick: () => setActiveView('tickets') },
-    { label: 'Business Dashboard', icon: DashboardIcon, onClick: () => setActiveView('dashboard') }
-  ]
+    {
+      label: "Manage Pipeline",
+      icon: PipelineIcon,
+      onClick: () => setActiveView("pipeline"),
+    },
+    {
+      label: "New Leads",
+      icon: LeadsIcon,
+      onClick: () => setActiveView("leads"),
+    },
+    {
+      label: "Customer Profiles",
+      icon: ProfilesIcon,
+      onClick: () => setActiveView("profiles"),
+    },
+    {
+      label: "Support Tickets",
+      icon: TicketsIcon,
+      onClick: () => setActiveView("tickets"),
+    },
+    {
+      label: "Business Dashboard",
+      icon: DashboardIcon,
+      onClick: () => setActiveView("dashboard"),
+    },
+  ];
 
   return (
     <ThemeContext.Provider
@@ -220,7 +239,6 @@ export default function App() {
             <PipelinePage onBack={() => setActiveView(null)} />
           )}
           {activeView === "leads" && <NewLeads />}
-          {activeView === "leadmanagement" && <LeadManagement />}
           {activeView === "profiles" && <CustomerProfiles />}
           {activeView === "tickets" && <SupportTickets />}
           {activeView === "tokens" && <CustomerTokenManager />}
