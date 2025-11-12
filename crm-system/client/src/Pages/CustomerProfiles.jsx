@@ -79,19 +79,32 @@ export default function CustomerProfiles() {
 
   const onSubmit = async (e) => {
     e.preventDefault();
+    console.log('🔵 Submitting customer form...', form);
+    
+    // Close form immediately to give user feedback
+    setShowForm(false);
+    
     try {
       if (editing) {
+        console.log('📝 Updating customer:', editing._id);
         const res = await customerService.updateCustomer(editing._id, form);
+        console.log('✅ Customer updated:', res);
         setCustomers((prev) =>
-          prev.map((p) => (p._id === res.data._id ? res.data : p))
+          prev.map((p) => (p._id === res._id ? res : p))
         );
       } else {
+        console.log('➕ Creating new customer');
         const res = await customerService.createCustomer(form);
-        setCustomers((prev) => [res.data, ...prev]);
+        console.log('✅ Customer created:', res);
+        setCustomers((prev) => [res, ...prev]);
       }
-      setShowForm(false);
+      console.log('✨ Form submitted successfully');
+      setEditing(null);
+      setForm({ name: "", email: "", company: "", phone: "", notes: "" });
     } catch (err) {
-      console.error("save customer", err);
+      console.error("❌ Error saving customer", err);
+      // Reopen form on error so user can fix and retry
+      setShowForm(true);
       alert(err?.response?.data?.message || "Failed to save");
     }
   };
@@ -340,6 +353,13 @@ export default function CustomerProfiles() {
             alignItems: "center",
             justifyContent: "center",
             zIndex: 40,
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              console.log('Closing form by clicking outside');
+              setShowForm(false);
+              setEditing(null);
+            }
           }}
         >
           <form
