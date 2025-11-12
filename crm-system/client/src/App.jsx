@@ -81,7 +81,19 @@ const TokenIcon = (
     <path d="M9 9h.01M15 9h.01M9 15h6" />
     <path d="M12 2v2M12 20v2M2 12h2M20 12h2" />
   </svg>
-);
+)
+
+// Distinct icon for Lead Management (clipboard + gear to indicate management)
+const LeadMgmtIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="3" width="14" height="18" rx="2" />
+    <path d="M8 3v2a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V3" />
+    <path d="M8 9h6M8 13h5M8 17h4" />
+    <circle cx="22" cy="14" r="2" />
+    {/* simple gear spokes */}
+    <path d="M22 11.5v-.8M22 16.3v.8M20.1 13h-.7M23.6 13h.7M21 12l.5-.6M21 15l.5.6M21 12l-.5-.6M21 15l-.5.6" />
+  </svg>
+)
 
 const ProfilesIcon = (
   <svg
@@ -139,42 +151,13 @@ export default function App() {
   };
 
   const dockItems = [
-    {
-      label: "Manage Pipeline",
-      icon: PipelineIcon,
-      onClick: () => setActiveView("pipeline"),
-    },
-    {
-      label: "New Leads",
-      icon: LeadsIcon,
-      onClick: () => setActiveView("leads"),
-    },
-    {
-      label: "Lead Management",
-      icon: ManagementIcon, // ✅ Change from LeadsIcon to ManagementIcon
-      onClick: () => setActiveView("leadmanagement"),
-    },
-    {
-      label: "Customer Profiles",
-      icon: ProfilesIcon,
-      onClick: () => setActiveView("profiles"),
-    },
-    {
-      label: "Support Tickets",
-      icon: TicketsIcon,
-      onClick: () => setActiveView("tickets"),
-    },
-    {
-      label: "Customer Tokens",
-      icon: TokenIcon,
-      onClick: () => setActiveView("tokens"),
-    },
-    {
-      label: "Business Dashboard",
-      icon: DashboardIcon,
-      onClick: () => setActiveView("dashboard"),
-    },
-  ];
+    { label: 'Manage Pipeline', icon: PipelineIcon, onClick: () => setActiveView('pipeline') },
+    { label: 'New Leads', icon: LeadsIcon, onClick: () => setActiveView('leads') },
+  { label: 'Lead Management', icon: LeadMgmtIcon, onClick: () => setActiveView('leadmanagement') },
+    { label: 'Customer Profiles', icon: ProfilesIcon, onClick: () => setActiveView('profiles') },
+    { label: 'Support Tickets', icon: TicketsIcon, onClick: () => setActiveView('tickets') },
+    { label: 'Business Dashboard', icon: DashboardIcon, onClick: () => setActiveView('dashboard') }
+  ]
 
   return (
     <ThemeContext.Provider
