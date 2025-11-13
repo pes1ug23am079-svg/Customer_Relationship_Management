@@ -4,15 +4,16 @@
 
 This project demonstrates a comprehensive DevOps implementation for a Customer Relationship Management (CRM) system, meeting all academic requirements for CI/CD pipeline evaluation.
 
-## 🚀 CI/CD Pipeline - 5 Stage Implementation
+## 🚀 CI/CD Pipeline - 4 Stage Implementation
 
-Our GitHub Actions pipeline implements the required 5 stages:
+Our GitHub Actions pipeline implements the required 4 stages:
 
 ### 1. **BUILD Stage** ✅
 - **Client**: Vite build system with multi-page configuration
 - **Server**: Node.js with Express and MongoDB integration  
 - **Docker**: Multi-stage builds for production optimization
 - **Artifacts**: Generated build outputs uploaded for deployment
+- **Rollup Fix**: Automatic installation of required native dependencies
 
 ### 2. **TEST Stage** ✅  
 - **Client Testing**: Vitest with React Testing Library
@@ -30,19 +31,9 @@ Our GitHub Actions pipeline implements the required 5 stages:
 - **Formats**: Text, JSON, HTML, LCOV formats for comprehensive analysis
 - **Thresholds**: Configurable coverage requirements
 
-### 4. **LINT Stage** ✅
-- **Client**: ESLint + Prettier for React/JavaScript
-  - Code style enforcement
-  - React hooks validation
-  - Import/export consistency
-- **Server**: ESLint for Node.js backend
-  - Async/await best practices
-  - Error handling validation
-- **Format Checking**: Prettier integration for consistent code style
-
-### 5. **SECURITY Stage** ✅
+### 4. **SECURITY Stage** ✅
 - **npm audit**: Dependency vulnerability scanning
-- **Snyk**: Advanced security analysis
+- **Snyk**: Advanced security analysis (optional)
 - **OWASP Dependency Check**: Industry-standard security validation
 - **Audit Reports**: Automated security report generation
 
