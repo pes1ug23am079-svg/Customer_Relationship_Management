@@ -2,9 +2,9 @@ name: CRM System CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, austin1, develop ]
+    branches: [ main, austin1, ashwin, austin, atharva, arch, Thanav ]
   pull_request:
-    branches: [ main, austin1 ]
+    branches: [ main ]
 
 jobs:
   # Stage 1: Build
