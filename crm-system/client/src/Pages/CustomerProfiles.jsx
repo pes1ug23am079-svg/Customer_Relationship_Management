@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useTheme } from "../theme/ThemeContext";
 import Customers from "../components/Customers";
 import * as customerService from "../services/customers";
@@ -17,7 +17,7 @@ export default function CustomerProfiles() {
     phone: "",
     notes: "",
   });
-  const [searchTerm, setSearchTerm] = useState();
+  const [searchTerm, setSearchTerm] = useState("");
   const [uploadFile, setUploadFile] = useState(null);
   const [uploading, setUploading] = useState(false);
 
@@ -25,8 +25,11 @@ export default function CustomerProfiles() {
     setLoading(true);
     setError(null);
     try {
-      const res = await customerService.fetchCustomers(q);
-      setCustomers(res.data || []);
+      // q may be a string (search term) or an object of params
+      const params = typeof q === "string" ? { search: q } : q || {};
+      const res = await customerService.fetchCustomers(params);
+      // fetchCustomers returns server body (which contains .data)
+      setCustomers((res && res.data) || []);
     } catch (err) {
       console.error("load customers", err);
       setError("Failed to load customers");
@@ -38,6 +41,23 @@ export default function CustomerProfiles() {
   useEffect(() => {
     load();
   }, []);
+
+  // Debounced live search: call `load` when user types, but wait a short delay
+  // to avoid excessive requests. Trims input; empty string loads full list.
+  const searchDebounceRef = useRef(null);
+  useEffect(() => {
+    // Clear any pending debounce
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+    searchDebounceRef.current = setTimeout(() => {
+      const q = searchTerm && searchTerm.trim() ? searchTerm.trim() : undefined;
+      load(q);
+    }, 300);
+
+    return () => {
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    };
+  }, [searchTerm]);
 
   const doSearch = async () => {
     await load(searchTerm && searchTerm.trim() ? searchTerm.trim() : undefined);
@@ -333,12 +353,18 @@ export default function CustomerProfiles() {
           {error && <div style={{ color: theme.colors.danger }}>{error}</div>}
 
           {!loading && (
-            <Customers
-              customers={customers}
-              onEdit={openEdit}
-              onDelete={onDelete}
-              theme={theme}
-            />
+            customers && customers.length > 0 ? (
+              <Customers
+                customers={customers}
+                onEdit={openEdit}
+                onDelete={onDelete}
+                theme={theme}
+              />
+            ) : (
+              <div style={{ color: theme.colors.subtleText, padding: theme.spacing.lg, textAlign: 'center' }}>
+                {searchTerm && searchTerm.trim() ? 'No Available Customers' : 'No customers yet.'}
+              </div>
+            )
           )}
         </div>
       </div>
