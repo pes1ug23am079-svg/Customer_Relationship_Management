@@ -158,7 +158,7 @@ export default function App() {
     },
     {
       label: "New Leads",
-      icon: LeadsIcon,
+      icon: ManagementIcon,
       onClick: () => setActiveView("leads"),
     },
     {
