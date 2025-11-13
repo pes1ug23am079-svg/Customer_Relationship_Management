@@ -1,0 +1,179 @@
+const request = require('supertest');
+const express = require('express');
+const Ticket = require('../models/ticket');
+const Customer = require('../models/customer');
+
+// Mock Express app for ticket testing
+const createTicketTestApp = () => {
+  const app = express();
+  app.use(express.json());
+  
+  // Ticket routes for testing
+  app.get('/api/tickets', async (req, res) => {
+    try {
+      const { customerEmail } = req.query;
+      const filter = customerEmail ? { customerEmail } : {};
+      const tickets = await Ticket.find(filter).sort({ createdAt: -1 });
+      res.json(tickets);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+  
+  app.post('/api/tickets', async (req, res) => {
+    try {
+      const ticket = new Ticket(req.body);
+      await ticket.save();
+      res.status(201).json(ticket);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+  
+  app.put('/api/tickets/:id', async (req, res) => {
+    try {
+      const ticket = await Ticket.findByIdAndUpdate(
+        req.params.id,
+        req.body,
+        { new: true, runValidators: true }
+      );
+      
+      if (!ticket) {
+        return res.status(404).json({ error: 'Ticket not found' });
+      }
+      
+      res.json(ticket);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+  
+  return app;
+};
+
+describe('Ticket API Endpoints', () => {
+  let app;
+  let testCustomer;
+  
+  beforeEach(async () => {
+    app = createTicketTestApp();
+    
+    // Create a test customer for tickets
+    testCustomer = new Customer({
+      name: 'Test Customer',
+      email: 'customer@test.com',
+      phone: '1234567890',
+      company: 'Test Company'
+    });
+    
+    await testCustomer.save();
+  });
+  
+  describe('GET /api/tickets', () => {
+    it('should return empty array when no tickets exist', async () => {
+      const response = await request(app)
+        .get('/api/tickets')
+        .expect(200);
+      
+      expect(Array.isArray(response.body)).toBe(true);
+      expect(response.body.length).toBe(0);
+    });
+    
+    it('should return tickets filtered by customer email', async () => {
+      const ticket1 = new Ticket({
+        title: 'Issue 1',
+        description: 'First issue',
+        customerEmail: 'customer@test.com',
+        priority: 'Medium',
+        status: 'Open'
+      });
+      
+      const ticket2 = new Ticket({
+        title: 'Issue 2',
+        description: 'Second issue',
+        customerEmail: 'other@test.com',
+        priority: 'High',
+        status: 'Open'
+      });
+      
+      await ticket1.save();
+      await ticket2.save();
+      
+      const response = await request(app)
+        .get('/api/tickets?customerEmail=customer@test.com')
+        .expect(200);
+      
+      expect(response.body.length).toBe(1);
+      expect(response.body[0].customerEmail).toBe('customer@test.com');
+    });
+  });
+  
+  describe('POST /api/tickets', () => {
+    it('should create a new ticket with valid data', async () => {
+      const ticketData = {
+        title: 'Test Issue',
+        description: 'This is a test ticket',
+        customerEmail: testCustomer.email,
+        priority: 'High',
+        status: 'Open'
+      };
+      
+      const response = await request(app)
+        .post('/api/tickets')
+        .send(ticketData)
+        .expect(201);
+      
+      expect(response.body.title).toBe(ticketData.title);
+      expect(response.body.customerEmail).toBe(ticketData.customerEmail);
+      expect(response.body.priority).toBe(ticketData.priority);
+    });
+    
+    it('should return 400 for invalid ticket data', async () => {
+      const invalidData = {
+        title: 'Test Issue'
+        // Missing required fields
+      };
+      
+      await request(app)
+        .post('/api/tickets')
+        .send(invalidData)
+        .expect(400);
+    });
+  });
+  
+  describe('PUT /api/tickets/:id', () => {
+    it('should update existing ticket', async () => {
+      const ticket = new Ticket({
+        title: 'Original Title',
+        description: 'Original description',
+        customerEmail: testCustomer.email,
+        priority: 'Low',
+        status: 'Open'
+      });
+      
+      await ticket.save();
+      
+      const updateData = {
+        status: 'In Progress',
+        priority: 'High'
+      };
+      
+      const response = await request(app)
+        .put(`/api/tickets/${ticket._id}`)
+        .send(updateData)
+        .expect(200);
+      
+      expect(response.body.status).toBe(updateData.status);
+      expect(response.body.priority).toBe(updateData.priority);
+    });
+    
+    it('should return 404 for non-existent ticket', async () => {
+      const fakeId = '507f1f77bcf86cd799439011';
+      
+      await request(app)
+        .put(`/api/tickets/${fakeId}`)
+        .send({ status: 'Closed' })
+        .expect(404);
+    });
+  });
+});
