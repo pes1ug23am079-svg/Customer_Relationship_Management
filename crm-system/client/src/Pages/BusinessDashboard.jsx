@@ -334,6 +334,23 @@ export default function BusinessDashboard() {
             <option value="all">All Time</option>
           </select>
 
+          <button
+            onClick={loadForecast}
+            style={{
+              padding: `${theme.spacing.sm}px ${theme.spacing.md}px`,
+              borderRadius: theme.radii.medium,
+              border: "none",
+              background: theme.colors.primary,
+              color: theme.colors.surface,
+              cursor: "pointer",
+              fontWeight: 700,
+              fontSize: theme.typography.fontSizes.sm,
+            }}
+            title="Refresh dashboard data"
+          >
+            Refresh
+          </button>
+
           {/* Download PDF Button */}
           <button
             onClick={downloadPDF}
@@ -552,9 +569,9 @@ export default function BusinessDashboard() {
           {Object.entries(forecast.byStage).map(([stage, data]) => {
             const stageNames = {
               new: "New",
-              inProgress: "In Progress",
-              escalated: "Escalated",
-              resolved: "Resolved",
+              inProgress: "Background Check",
+              escalated: "Assigned",
+              resolved: "Converted",
             };
 
             const allOppsValue = Object.values(forecast.byStage).reduce(

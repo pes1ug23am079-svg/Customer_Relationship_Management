@@ -1,0 +1,11 @@
+/* Roboto Mono form styles */
+form,
+input,
+textarea,
+select,
+button,
+label,
+.form-control {
+  font-family: "Roboto Mono", monospace !important;
+  font-variant-numeric: tabular-nums;
+}

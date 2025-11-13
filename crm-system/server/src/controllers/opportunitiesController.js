@@ -241,11 +241,10 @@ exports.getForecast = async (req, res) => {
       });
     }
 
-    // Calculate open opportunities
-    const openCount = opportunities.filter(
-      (opp) => opp.stage !== "resolved"
-    ).length;
-    const expectedRevenue = openCount * 1000;
+    // Calculate open opportunities and expected revenue based on actual pipeline values
+    const openOppsForCount = opportunities.filter((opp) => opp.stage !== "resolved");
+    const openCount = openOppsForCount.length;
+    const expectedRevenue = totalPipelineValue; // use actual sum of open opportunity values
 
     res.json({
       data: {
