@@ -95,6 +95,11 @@ jobs:
         cd crm-system/client && npm ci
         cd ../server && npm ci
     
+    - name: Fix Rollup Dependencies
+      run: |
+        cd crm-system/client && npm install @rollup/rollup-linux-x64-gnu --save-optional
+        cd crm-system/client && npm ls @rollup/rollup-linux-x64-gnu || echo 'Rollup native binary not found'
+    
     - name: Run Client Tests
       working-directory: ./crm-system/client
       run: npm test
@@ -135,6 +140,11 @@ jobs:
       run: |
         cd crm-system/client && npm ci
         cd ../server && npm ci
+    
+    - name: Fix Rollup Dependencies
+      run: |
+        cd crm-system/client && npm install @rollup/rollup-linux-x64-gnu --save-optional
+        cd crm-system/client && npm ls @rollup/rollup-linux-x64-gnu || echo 'Rollup native binary not found'
     
     - name: Run Coverage Tests
       run: |
