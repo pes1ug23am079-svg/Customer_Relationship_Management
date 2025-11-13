@@ -52,11 +52,29 @@ export default function SupportTickets() {
     status: 'new',
   })
 
+  // Helper to sort tickets by priority (high > medium > low) and by createdAt (older first) when priorities equal
+  const sortTickets = (list) => {
+    if (!Array.isArray(list)) return []
+    const priorityMap = { high: 3, medium: 2, low: 1 }
+    return [...list].sort((a, b) => {
+      const pa = priorityMap[(a && a.priority) || 'low'] || 0
+      const pb = priorityMap[(b && b.priority) || 'low'] || 0
+      if (pa !== pb) return pb - pa // higher priority first
+
+      // If same priority, place the one created earlier first
+      const ta = a && a.createdAt ? new Date(a.createdAt).getTime() : 0
+      const tb = b && b.createdAt ? new Date(b.createdAt).getTime() : 0
+      return ta - tb
+    })
+  }
+
   const load = async () => {
     setLoading(true)
     try {
-      const res = await fetchTickets()
-      setTickets(res.data || [])
+  const res = await fetchTickets()
+  // support both shapes: fetchTickets may return the axios response or the .data payload
+  const list = (res && res.data) || res || []
+  setTickets(sortTickets(list))
     } catch (err) {
       console.error('load tickets', err)
       setError('Failed to load tickets')
@@ -98,12 +116,12 @@ export default function SupportTickets() {
     try {
       if (editing) {
         const updated = await updateTicket(editing._id, form)
-        setTickets((prev) => prev.map((t) => (t._id === updated._id ? updated : t)))
+        setTickets((prev) => sortTickets(prev.map((t) => (t._id === updated._id ? updated : t))))
       } else {
         // ensure status is new on create unless explicitly changed
         const toCreate = { ...form, status: form.status || 'new' }
         const created = await createTicket(toCreate)
-        setTickets((prev) => [created, ...prev])
+        setTickets((prev) => sortTickets([created, ...prev]))
       }
       setForm({ name: '', email: '', subject: '', description: '', priority: 'low', status: 'new' })
       setEditing(null)
@@ -131,7 +149,7 @@ export default function SupportTickets() {
     if (!confirm(`Delete ticket ${t.subject || t._id}?`)) return
     try {
       await deleteTicket(t._id)
-      setTickets((prev) => prev.filter((p) => p._id !== t._id))
+      setTickets((prev) => sortTickets(prev.filter((p) => p._id !== t._id)))
     } catch (err) {
       console.error('delete ticket', err)
       alert('Failed to delete ticket')
@@ -169,10 +187,12 @@ export default function SupportTickets() {
       // Update the tickets list with the new ticket data
       if (response && response._id) {
         setTickets((prev) =>
-          prev.map((t) =>
-            t._id === response._id
-              ? { ...t, assignedTo: response.assignedTo || employee.name }
-              : t
+          sortTickets(
+            prev.map((t) =>
+              t._id === response._id
+                ? { ...t, assignedTo: response.assignedTo || employee.name }
+                : t
+            )
           )
         )
       }
