@@ -94,6 +94,11 @@ exports.update = async (req, res) => {
           if (lead.assignedTo) oppUpdate.assignedTo = lead.assignedTo;
           if (lead.assignedToName) oppUpdate.assignedToName = lead.assignedToName;
         }
+        // propagate potentialRevenue -> opportunity.value if available
+        if (Object.prototype.hasOwnProperty.call(payload, "potentialRevenue") || lead.potentialRevenue) {
+          const val = payload.potentialRevenue !== undefined ? payload.potentialRevenue : lead.potentialRevenue;
+          if (val !== undefined) oppUpdate.value = Number(val) || 0;
+        }
         if (Object.keys(oppUpdate).length > 0) {
           await Opportunity.findByIdAndUpdate(lead.opportunityId, oppUpdate, {
             new: true,
@@ -162,6 +167,9 @@ exports.convertToOpportunity = async (req, res) => {
     // Create opportunity from lead data
     const Opportunity = require("../models/opportunity");
 
+    // DEBUG: log incoming value and lead potential
+    console.log("convertToOpportunity: req.body.value=", req.body.value, "lead.potentialRevenue=", lead.potentialRevenue)
+
     const opportunityData = {
       name: lead.name,
       issue: lead.notes || req.body.issue || `Opportunity for ${lead.name}`,
@@ -172,6 +180,15 @@ exports.convertToOpportunity = async (req, res) => {
       stage: "new",
       order: 0,
     };
+
+    // Allow caller to specify a value (potential revenue) or fall back to lead.potentialRevenue
+    if (req.body.value !== undefined) {
+      opportunityData.value = Number(req.body.value) || 0;
+    } else if (typeof lead.potentialRevenue !== 'undefined') {
+      opportunityData.value = Number(lead.potentialRevenue) || 0;
+    }
+
+    console.log("convertToOpportunity: opportunityData.value=", opportunityData.value)
 
     const opportunity = new Opportunity(opportunityData);
     await opportunity.save();

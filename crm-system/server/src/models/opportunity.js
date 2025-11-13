@@ -17,7 +17,7 @@ const OpportunitySchema = new mongoose.Schema({
   assignedToName: { type: String },
 
   // Forecasting fields
-  value: { type: Number, default: 1000 }, // Fixed $1000 per deal
+  value: { type: Number, default: 0 }, // potential revenue (USD) - default 0, set on conversion
   probability: { type: Number, default: 0 },
   expectedCloseDate: { type: Date },
 

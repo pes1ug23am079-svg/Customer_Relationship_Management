@@ -28,7 +28,8 @@ export default function NewLeads() {
     name: '',
     email: '',
     source: '',
-    notes: ''
+    notes: '',
+    potentialRevenue: ''
   })
 
   const load = async () => {
@@ -60,6 +61,7 @@ export default function NewLeads() {
     if (!form.email.trim()) return 'Email is required'
     if (!form.source.trim()) return 'Source is required'
     if (!form.notes.trim()) return 'Notes are required'
+    if (form.potentialRevenue && isNaN(Number(form.potentialRevenue))) return 'Potential revenue must be a number'
     return ''
   }
 
@@ -79,12 +81,20 @@ export default function NewLeads() {
         const updated = await updateLead(editing._id, form)
         setLeads((prev) => prev.map((l) => (l._id === updated._id ? updated : l)))
       } else {
-  const created = await createLead(form)
+  // sanitize potentialRevenue before sending
+  const payload = { ...form }
+  if (payload.potentialRevenue !== undefined && payload.potentialRevenue !== '') {
+    payload.potentialRevenue = Number(payload.potentialRevenue)
+  } else {
+    delete payload.potentialRevenue
+  }
+
+  const created = await createLead(payload)
   setLeads((prev) => [created, ...prev])
   // keep for potential future highlighting (no longer used to gate controls)
   setLastCreatedId(created._id)
       }
-  setForm({ name: '', email: '', source: '', notes: '' })
+  setForm({ name: '', email: '', source: '', notes: '', potentialRevenue: '' })
       setEditing(null)
       setFormError('')
     } catch (err) {
@@ -150,7 +160,11 @@ export default function NewLeads() {
     if (!confirmed) return
 
     try {
-      await convertLeadToOpportunity(lead._id, { issue: `Opportunity for ${lead.name}`, history: [] })
+      // pass potential revenue (if present) to conversion so opportunity value is set
+  const payload = { issue: `Opportunity for ${lead.name}`, history: [] }
+  // always include value if the field exists on the lead (allow 0)
+  if (typeof lead.potentialRevenue !== 'undefined') payload.value = Number(lead.potentialRevenue) || 0
+      await convertLeadToOpportunity(lead._id, payload)
 
       alert(`✓ Successfully converted!\\n\\n\"${lead.name}\" is now an opportunity in your sales pipeline.`)
 
@@ -246,6 +260,15 @@ export default function NewLeads() {
             minHeight: 90
           }}
         />
+
+          <input
+            name="potentialRevenue"
+            type="number"
+            placeholder="Potential Revenue (USD)"
+            value={form.potentialRevenue}
+            onChange={handleChange}
+            style={{ ...inputStyle, gridColumn: '1 / -1' }}
+          />
 
         {formError && (
           <div style={{ color: theme.colors.danger, fontWeight: 600, gridColumn: '1 / -1' }}>

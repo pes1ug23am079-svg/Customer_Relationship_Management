@@ -14,9 +14,9 @@ const stageColors = (theme) => ({
 
 const stageMapping = {
   new: { id: "new", title: "New" },
-  inProgress: { id: "inProgress", title: "In Progress" },
-  escalated: { id: "escalated", title: "Escalated" },
-  resolved: { id: "resolved", title: "Resolved" },
+  inProgress: { id: "inProgress", title: "Background Check" },
+  escalated: { id: "escalated", title: "Assigned" },
+  resolved: { id: "resolved", title: "Converted" },
 };
 
 export default function PipelineBoard({ onExport }) {

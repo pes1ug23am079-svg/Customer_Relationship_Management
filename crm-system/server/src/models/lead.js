@@ -18,6 +18,8 @@ const LeadSchema = new mongoose.Schema({
   converted: { type: Boolean, default: false },
   convertedAt: { type: Date },
   opportunityId: { type: mongoose.Schema.Types.ObjectId, ref: "Opportunity" },
+  // Optional potential revenue estimated for this lead (USD)
+  potentialRevenue: { type: Number, default: 0 },
   notes: { type: String },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
