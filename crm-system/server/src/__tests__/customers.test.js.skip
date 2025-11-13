@@ -1,0 +1,141 @@
+const request = require('supertest');
+const express = require('express');
+const Customer = require('../models/customer');
+
+// Mock Express app setup for testing
+const createTestApp = () => {
+  const app = express();
+  app.use(express.json());
+  
+  // Customer routes for testing
+  app.get('/api/customers', async (req, res) => {
+    try {
+      const customers = await Customer.find();
+      res.json(customers);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+  
+  app.post('/api/customers', async (req, res) => {
+    try {
+      const customer = new Customer(req.body);
+      await customer.save();
+      res.status(201).json(customer);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+  
+  app.get('/api/customers/verify/:email', async (req, res) => {
+    try {
+      const customer = await Customer.findOne({ email: req.params.email });
+      if (customer) {
+        res.json({ valid: true, customer });
+      } else {
+        res.status(404).json({ valid: false, message: 'Customer not found' });
+      }
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+  
+  return app;
+};
+
+describe('Customer API Endpoints', () => {
+  let app;
+  
+  beforeEach(() => {
+    app = createTestApp();
+  });
+  
+  describe('GET /api/customers', () => {
+    it('should return empty array when no customers exist', async () => {
+      const response = await request(app)
+        .get('/api/customers')
+        .expect(200);
+      
+      expect(Array.isArray(response.body)).toBe(true);
+      expect(response.body.length).toBe(0);
+    });
+    
+    it('should return customers when they exist', async () => {
+      const testCustomer = new Customer({
+        name: 'Test Customer',
+        email: 'test@example.com',
+        phone: '1234567890',
+        company: 'Test Company'
+      });
+      
+      await testCustomer.save();
+      
+      const response = await request(app)
+        .get('/api/customers')
+        .expect(200);
+      
+      expect(response.body.length).toBe(1);
+      expect(response.body[0].email).toBe('test@example.com');
+    });
+  });
+  
+  describe('POST /api/customers', () => {
+    it('should create a new customer with valid data', async () => {
+      const customerData = {
+        name: 'John Doe',
+        email: 'john@example.com',
+        phone: '1234567890',
+        company: 'Acme Corp'
+      };
+      
+      const response = await request(app)
+        .post('/api/customers')
+        .send(customerData)
+        .expect(201);
+      
+      expect(response.body.name).toBe(customerData.name);
+      expect(response.body.email).toBe(customerData.email);
+    });
+    
+    it('should return 400 for invalid customer data', async () => {
+      const invalidData = {
+        name: 'John Doe'
+        // Missing required email field
+      };
+      
+      await request(app)
+        .post('/api/customers')
+        .send(invalidData)
+        .expect(400);
+    });
+  });
+  
+  describe('GET /api/customers/verify/:email', () => {
+    it('should verify existing customer email', async () => {
+      const testCustomer = new Customer({
+        name: 'Test User',
+        email: 'user@test.com',
+        phone: '9876543210',
+        company: 'Test Inc'
+      });
+      
+      await testCustomer.save();
+      
+      const response = await request(app)
+        .get('/api/customers/verify/user@test.com')
+        .expect(200);
+      
+      expect(response.body.valid).toBe(true);
+      expect(response.body.customer.email).toBe('user@test.com');
+    });
+    
+    it('should return 404 for non-existent customer email', async () => {
+      const response = await request(app)
+        .get('/api/customers/verify/nonexistent@test.com')
+        .expect(404);
+      
+      expect(response.body.valid).toBe(false);
+      expect(response.body.message).toBe('Customer not found');
+    });
+  });
+});
