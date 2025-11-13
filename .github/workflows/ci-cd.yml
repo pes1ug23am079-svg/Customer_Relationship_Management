@@ -19,7 +19,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '20.19.1'
         cache: 'npm'
         cache-dependency-path: |
           crm-system/client/package-lock.json
@@ -27,11 +27,15 @@ jobs:
     
     - name: Install Client Dependencies
       working-directory: ./crm-system/client
-      run: npm ci
-      
+      run: |
+        rm -rf node_modules package-lock.json
+        npm install
+        
     - name: Install Server Dependencies
       working-directory: ./crm-system/server
-      run: npm ci
+      run: |
+        rm -rf node_modules package-lock.json  
+        npm install
       
     - name: Build Client
       working-directory: ./crm-system/client
@@ -74,7 +78,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '20.19.1'
         cache: 'npm'
         cache-dependency-path: |
           crm-system/client/package-lock.json
@@ -115,7 +119,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '20.19.1'
         cache: 'npm'
         cache-dependency-path: |
           crm-system/client/package-lock.json
@@ -155,7 +159,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '20.19.1'
         cache: 'npm'
         cache-dependency-path: |
           crm-system/client/package-lock.json
@@ -192,7 +196,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '20.19.1'
         cache: 'npm'
         cache-dependency-path: |
           crm-system/client/package-lock.json
