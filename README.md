@@ -1,12 +1,12 @@
-# 🚀 CRM System with Complete CI/CD Pipeline
+# CRM System with Complete CI/CD Pipeline
 
 A **Customer Relationship Management system** built with the **MERN stack** featuring a comprehensive **5-stage CI/CD pipeline** for academic evaluation and production deployment.
 
-**🎓 Academic Project**: PESU RR AIML B P08 - Demonstrates industry-standard DevOps practices with automated testing, quality assurance, and deployment.
+** Academic Project**: PESU RR AIML B P08 - Demonstrates industry-standard DevOps practices with automated testing, quality assurance, and deployment.
 
 ---
 
-## 🎯 Quick Start Guide
+## Quick Start Guide
 
 ### Prerequisites
 - **Node.js** (v18+)
@@ -16,11 +16,11 @@ A **Customer Relationship Management system** built with the **MERN stack** feat
 
 ---
 
-## 🚀 How to Run This Project
+## How to Run This Project
 
 ### Method 1: Development Setup (Recommended for Local Development)
 
-#### 1️⃣ Clone and Setup
+####  Clone and Setup
 ```bash
 # Clone the repository
 git clone https://github.com/pestechnology/PESU_RR_AIML_B_P08_Customer_Relationship_Management_carti-album.git
@@ -31,7 +31,7 @@ cd client && npm install
 cd ../server && npm install
 ```
 
-#### 2️⃣ Run Tests (CI/CD Demonstration)
+#### Run Tests (CI/CD Demonstration)
 ```bash
 # Run client tests with coverage
 cd client
@@ -45,7 +45,7 @@ npm test                   # Run backend tests
 npm run test:coverage     # Backend coverage reports
 ```
 
-#### 3️⃣ Quality Checks
+#### Quality Checks
 ```bash
 # Client code quality
 cd client
@@ -59,7 +59,7 @@ npm run lint             # Backend linting
 npm audit               # Security audit
 ```
 
-#### 4️⃣ Development Servers
+#### Development Servers
 ```bash
 # Terminal 1: Start backend
 cd server
@@ -70,7 +70,7 @@ cd client
 npm run dev             # Starts on http://localhost:5173
 ```
 
-#### 5️⃣ Access Application
+#### Access Application
 - **Frontend**: http://localhost:5173
 - **Backend API**: http://localhost:5000
 - **Health Check**: http://localhost:5000/health
@@ -79,7 +79,7 @@ npm run dev             # Starts on http://localhost:5173
 
 ### Method 2: Production Docker Setup
 
-#### 1️⃣ Docker Compose (Full Stack)
+#### Docker Compose (Full Stack)
 ```bash
 # From crm-system directory
 docker compose up --build
@@ -90,7 +90,7 @@ docker compose up --build
 # MongoDB: localhost:27018
 ```
 
-#### 2️⃣ Docker Commands
+#### Docker Commands
 ```bash
 # View running containers
 docker ps
@@ -108,7 +108,7 @@ docker compose up --build --force-recreate
 
 ---
 
-## 🧪 Testing & Quality Assurance
+## Testing & Quality Assurance
 
 ### Frontend Testing
 ```bash
@@ -119,7 +119,7 @@ npm test                    # All tests
 npm run test:coverage      # With coverage
 npm run test:ui           # Visual test runner
 
-# Results: ✅ 10/10 tests passing
+# Results:   10/10 tests passing
 # - App component tests
 # - CustomerLogin validation
 # - Theme system tests
@@ -134,7 +134,7 @@ npm test                   # Jest test runner
 npm run test:watch        # Watch mode
 npm run test:coverage     # Coverage analysis
 
-# Results: ✅ 5/5 tests passing
+# Results:   5/5 tests passing
 # - Environment validation
 # - Model structure tests  
 # - Configuration checks
@@ -157,7 +157,7 @@ npm audit fix          # Fix security issues
 
 ---
 
-## 🏗️ CI/CD Pipeline Features
+## CI/CD Pipeline Features
 
 ### GitHub Actions Workflow
 Our `.github/workflows/ci-cd.yml` implements **5 required stages**:
@@ -167,22 +167,22 @@ Our `.github/workflows/ci-cd.yml` implements **5 required stages**:
    - Server: Node.js build with dependencies
    - Docker: Multi-stage containerization
 
-2. **🧪 TEST Stage**  
+2. ** TEST Stage**  
    - Frontend: Vitest + React Testing Library
    - Backend: Jest + Supertest
    - MongoDB: Service container for integration tests
 
-3. **📊 COVERAGE Stage**
+3. ** COVERAGE Stage**
    - Coverage reporting with c8/jest
    - Codecov integration
    - Multiple formats (text, HTML, LCOV)
 
-4. **✨ LINT Stage**
+4. ** LINT Stage**
    - ESLint validation for code quality
    - Prettier formatting checks
    - Import/export consistency
 
-5. **🔒 SECURITY Stage**
+5. ** SECURITY Stage**
    - npm audit for vulnerabilities
    - Snyk security scanning
    - OWASP dependency checking
@@ -199,7 +199,7 @@ git push origin main
 
 ---
 
-## 📁 Project Architecture
+## Project Architecture
 
 ```
 crm-system/
@@ -228,15 +228,15 @@ crm-system/
 
 ---
 
-## 🎓 Academic Evaluation
+##� Academic Evaluation
 
 ### Demonstration Checklist
-- ✅ **5-Stage CI/CD Pipeline**: Build, Test, Coverage, Lint, Security
-- ✅ **Automated Testing**: 15 total tests (10 frontend + 5 backend)
-- ✅ **Code Quality**: ESLint + Prettier + Security scanning
-- ✅ **Documentation**: Comprehensive setup and deployment guides
-- ✅ **Containerization**: Docker + docker-compose for scalability
-- ✅ **Industry Standards**: GitHub Actions, artifact management
+-   **5-Stage CI/CD Pipeline**: Build, Test, Coverage, Lint, Security
+-   **Automated Testing**: 15 total tests (10 frontend + 5 backend)
+-   **Code Quality**: ESLint + Prettier + Security scanning
+-   **Documentation**: Comprehensive setup and deployment guides
+-   **Containerization**: Docker + docker-compose for scalability
+-   **Industry Standards**: GitHub Actions, artifact management
 
 ### Quick Demo Commands
 ```bash
@@ -258,7 +258,7 @@ git push                   # Trigger automated pipeline
 
 ---
 
-## 🛠️ Development Workflow
+##  Development Workflow
 
 ### For New Features
 ```bash
@@ -297,7 +297,7 @@ git push
 
 ---
 
-## 🌟 Key Features Implemented
+## Key Features Implemented
 
 ### Customer Portal
 - **Authentication**: Email-based customer login
@@ -318,7 +318,7 @@ git push
 
 ---
 
-## 🚨 Troubleshooting
+## Troubleshooting
 
 ### Docker Issues
 
@@ -397,7 +397,7 @@ PORT=3001 npm start
 
 ---
 
-## 🧑‍💻 Development Team (carti album)
+##� Development Team (carti album)
 
 - [@AUSTINDCOSTAPES1UG23AM073](https://github.com/AUSTINDCOSTAPES1UG23AM073) - Scrum Master
 - [@arch-vvc](https://github.com/arch-vvc) - Developer Team
@@ -405,16 +405,16 @@ PORT=3001 npm start
 - [@pes1ug23am072-collab](https://github.com/pes1ug23am072-collab) - Developer Team
 - [@pes1ug23am079-svg](https://github.com/pes1ug23am079-svg) - Developer Team
 
-### 👨‍🏫 Teaching Assistant
+### Teaching Assistant
 - [@Amrutha-PES](https://github.com/Amrutha-PES)
 - [@VenomBlood1207](https://github.com/VenomBlood1207)
 
-### 👨‍⚖️ Faculty Supervisor
+### Faculty Supervisor
 - [@Arpitha035](https://github.com/Arpitha035)
 
 ---
 
-## 📞 Project Information
+## Project Information
 
 **Project ID:** P08  
 **Course:** UE23CS341A  
@@ -432,13 +432,13 @@ PORT=3001 npm start
 
 ---
 
-## 🏆 Academic Excellence
+## Academic Excellence
 
 This project demonstrates:
-- ✅ **Complete CI/CD Implementation**: Industry-standard 5-stage pipeline
-- ✅ **Comprehensive Testing**: Unit, integration, and coverage testing
-- ✅ **Code Quality**: Automated linting, formatting, and security
-- ✅ **Professional Documentation**: Setup, deployment, and evaluation guides
-- ✅ **Scalable Architecture**: Docker, microservices, and database integration
+-   **Complete CI/CD Implementation**: Industry-standard 5-stage pipeline
+-   **Comprehensive Testing**: Unit, integration, and coverage testing
+-   **Code Quality**: Automated linting, formatting, and security
+-   **Professional Documentation**: Setup, deployment, and evaluation guides
+-   **Scalable Architecture**: Docker, microservices, and database integration
 
 **Grade Expectation**: Exceptional - Exceeds academic requirements with production-ready implementation
